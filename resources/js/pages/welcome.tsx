@@ -8,6 +8,8 @@ import {
     Instagram,
     MapPin,
     Menu,
+    MessageCircle,
+    Music2,
     X,
 } from "lucide-react";
 import { useState } from "react";
@@ -50,6 +52,21 @@ const gallery = [
     img("1442512595331-e89e73853f31"),
     img("1495474472287-4d71bcdd2085"),
     img("1445116572660-236099ec97a0"),
+];
+
+// Ganti dengan akun asli Kiat Coffee
+const socials = [
+    {
+        label: "Instagram",
+        icon: Instagram,
+        href: "https://instagram.com/USERNAME",
+    },
+    { label: "TikTok", icon: Music2, href: "https://tiktok.com/@USERNAME" },
+    {
+        label: "WhatsApp",
+        icon: MessageCircle,
+        href: "https://wa.me/628XXXXXXXXXX",
+    },
 ];
 
 const wrap = "relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10";
@@ -273,6 +290,15 @@ export default function Welcome() {
                                     </article>
                                 ))}
                             </div>
+                            <div className="mt-12 text-center">
+                                <Link
+                                    href="/produk"
+                                    className={`${button} bg-[#171717] text-white`}
+                                >
+                                    Lihat Selengkapnya{" "}
+                                    <ArrowUpRight size={15} />
+                                </Link>
+                            </div>
                         </div>
                     </section>
 
@@ -343,13 +369,18 @@ export default function Welcome() {
                             reserved.
                         </p>
                         <div className="flex gap-3">
-                            <a
-                                href="#home"
-                                aria-label="Instagram"
-                                className="rounded-full border border-white/15 p-3"
-                            >
-                                <Instagram size={17} />
-                            </a>
+                            {socials.map(({ label, icon: Icon, href }) => (
+                                <a
+                                    key={label}
+                                    href={href}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    aria-label={label}
+                                    className="rounded-full border border-white/15 p-3 hover:border-[#f6c844] hover:text-[#f6c844]"
+                                >
+                                    <Icon size={17} />
+                                </a>
+                            ))}
                             <a
                                 href="#home"
                                 aria-label="Kembali ke atas"
