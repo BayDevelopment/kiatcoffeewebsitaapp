@@ -1,6 +1,5 @@
-```html
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark'=> ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
 
 <head>
     <meta charset="utf-8">
@@ -8,8 +7,10 @@
 
     {{-- Primary SEO --}}
     <title>Kiat Coffee - Tempat Nongkrong Santai di Kota Cilegon</title>
-    <meta name="description" content="Kiat Coffee adalah tempat nongkrong santai di Kota Cilegon untuk menikmati kopi, bersantai, dan menghabiskan waktu bersama teman dengan suasana nyaman.">
-    <meta name="keywords" content="Kiat Coffee, Kiat Coffee Cilegon, Cafe Cilegon, Coffee Shop Cilegon, Tempat Nongkrong Cilegon, Kedai Kopi Cilegon, Cafe Hits Cilegon, Tempat Ngopi Cilegon, Kopi Cilegon">
+    <meta name="description"
+        content="Kiat Coffee adalah tempat nongkrong santai di Kota Cilegon untuk menikmati kopi, bersantai, dan menghabiskan waktu bersama teman dengan suasana nyaman.">
+    <meta name="keywords"
+        content="Kiat Coffee, Kiat Coffee Cilegon, Cafe Cilegon, Coffee Shop Cilegon, Tempat Nongkrong Cilegon, Kedai Kopi Cilegon, Cafe Hits Cilegon, Tempat Ngopi Cilegon, Kopi Cilegon">
     <meta name="author" content="Bayu Albar Ladici">
     <meta name="robots" content="index, follow">
     <meta name="googlebot" content="index, follow">
@@ -29,7 +30,8 @@
     <meta property="og:locale" content="id_ID">
     <meta property="og:site_name" content="Kiat Coffee">
     <meta property="og:title" content="Kiat Coffee - Tempat Nongkrong Santai di Kota Cilegon">
-    <meta property="og:description" content="Temukan pengalaman nongkrong dan menikmati kopi di Kiat Coffee, tempat bersantai dengan suasana nyaman di Kota Cilegon.">
+    <meta property="og:description"
+        content="Temukan pengalaman nongkrong dan menikmati kopi di Kiat Coffee, tempat bersantai dengan suasana nyaman di Kota Cilegon.">
     <meta property="og:url" content="{{ url('/') }}">
     <meta property="og:image" content="{{ url('/contoh.png') }}">
     <meta property="og:image:alt" content="Kiat Coffee - Coffee Shop di Kota Cilegon">
@@ -46,14 +48,14 @@
     {{-- Structured Data: Local Business --}}
     <script type="application/ld+json">
         {
-            "@context": "https://schema.org",
-            "@type": "CafeOrCoffeeShop",
+            "@@context": "https://schema.org",
+            "@@type": "CafeOrCoffeeShop",
             "name": "Kiat Coffee",
             "description": "Kiat Coffee merupakan tempat nongkrong santai untuk menikmati kopi dan menghabiskan waktu bersama teman di Kota Cilegon, Banten.",
             "url": "{{ url('/') }}",
             "image": "{{ url('/contoh.png') }}",
             "address": {
-                "@type": "PostalAddress",
+                "@@type": "PostalAddress",
                 "addressLocality": "Cilegon",
                 "addressRegion": "Banten",
                 "addressCountry": "ID"
@@ -64,7 +66,7 @@
     {{-- Inline script to detect system dark mode preference --}}
     <script>
         (function() {
-            const appearance = '{{ $appearance ?? "system" }}';
+            const appearance = '{{ $appearance ?? 'system' }}';
 
             if (appearance === 'system') {
                 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -100,4 +102,3 @@
 </body>
 
 </html>
-```
