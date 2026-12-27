@@ -1,31 +1,37 @@
-import { Head, Link, usePage } from "@inertiajs/react";
+import { Head, Link } from "@inertiajs/react";
 import {
     ArrowDown,
-    ArrowUp,
     ArrowUpRight,
     Clock3,
-    Coffee,
-    Instagram,
+    Mail,
     MapPin,
-    Menu,
-    MessageCircle,
-    Music2,
-    X,
+    Phone,
 } from "lucide-react";
-import { useState } from "react";
+import GallerySlider from "@/components/GallerySlider";
+import Footer from "@/components/landing/Footer";
+import Navbar from "@/components/landing/Navbar";
+import { Blob, button, title, wrap } from "@/components/landing/shared";
+import StoryCarousel from "@/components/StoryCarousel";
 
-import { dashboard, login } from "@/routes";
+type Photo = { id: number; image_url: string; alt: string | null };
+
+type Location = {
+    address: string;
+    phone: string;
+    email: string;
+    weekday_hours: string | null;
+    weekend_hours: string | null;
+    embed_url: string;
+};
+
+type Props = {
+    galleries?: Photo[];
+    moments?: Photo[];
+    location?: Location | null;
+};
 
 const img = (id: string) =>
     `https://images.unsplash.com/photo-${id}?w=900&q=85`;
-
-const navLinks = [
-    ["Home", "#home"],
-    ["About", "#about"],
-    ["Our Menu", "#menu"],
-    ["Gallery", "#gallery"],
-    ["Contact", "#contact"],
-];
 
 const menuItems = [
     {
@@ -48,80 +54,32 @@ const menuItems = [
     },
 ];
 
-const gallery = [
-    img("1442512595331-e89e73853f31"),
-    img("1495474472287-4d71bcdd2085"),
-    img("1445116572660-236099ec97a0"),
-];
+// dipakai kalau database masih kosong
+const toPhotos = (ids: string[], alt: string): Photo[] =>
+    ids.map((id, i) => ({ id: i, image_url: img(id), alt }));
 
-// Ganti dengan akun asli Kiat Coffee
-const socials = [
-    {
-        label: "Instagram",
-        icon: Instagram,
-        href: "https://instagram.com/USERNAME",
-    },
-    { label: "TikTok", icon: Music2, href: "https://tiktok.com/@USERNAME" },
-    {
-        label: "WhatsApp",
-        icon: MessageCircle,
-        href: "https://wa.me/628XXXXXXXXXX",
-    },
-];
+const defaultGalleries = toPhotos(
+    [
+        "1495474472287-4d71bcdd2085",
+        "1501339847302-ac426a4a7cbb",
+        "1509042239860-f550ce710b93",
+        "1554118811-1e0d58224f24",
+    ],
+    "Suasana Kiat Coffee",
+);
 
-const wrap = "relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10";
-const title =
-    "text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl";
-const button =
-    "inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-xs font-bold transition hover:-translate-y-0.5";
+const defaultMoments = toPhotos(
+    [
+        "1442512595331-e89e73853f31",
+        "1495474472287-4d71bcdd2085",
+        "1445116572660-236099ec97a0",
+    ],
+    "Momen di Kiat Coffee",
+);
 
-function Blob({
-    className = "",
-    solid = false,
-}: {
-    className?: string;
-    solid?: boolean;
-}) {
-    return (
-        <div
-            aria-hidden="true"
-            className={`blob pointer-events-none absolute ${solid ? "" : "blur-3xl"} ${className}`}
-        />
-    );
-}
-
-export default function Welcome() {
-    const { auth } = usePage().props as any;
-    const [open, setOpen] = useState(false);
-
-    const account = (
-        <Link
-            href={auth.user ? dashboard() : login()}
-            className={`${button} bg-[#171717] text-white`}
-        >
-            {auth.user ? "Dashboard" : "Get Started"} <ArrowUpRight size={15} />
-        </Link>
-    );
-
-    const links = navLinks.map(([label, href]) => (
-        <a
-            key={href}
-            href={href}
-            onClick={() => setOpen(false)}
-            className="text-sm font-semibold text-gray-600 hover:text-[#b18412]"
-        >
-            {label}
-        </a>
-    ));
-
-    const logo = (
-        <a href="#home" className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f6c844] text-black">
-                <Coffee size={22} />
-            </span>
-            <span className="text-xl font-extrabold">Kiat Coffee</span>
-        </a>
-    );
+export default function Welcome({ galleries, moments, location }: Props) {
+    const aboutPhotos = galleries?.length ? galleries : defaultGalleries;
+    const momentPhotos = moments?.length ? moments : defaultMoments;
 
     return (
         <>
@@ -133,40 +91,16 @@ export default function Welcome() {
             </Head>
 
             <div className="min-h-screen overflow-x-clip bg-[#fffefa] font-sans text-[#171717]">
-                <header className="fixed inset-x-0 top-0 z-50 border-b border-black/5 bg-[#fffefa]/90 backdrop-blur-xl">
-                    <nav
-                        className={`${wrap} flex h-[76px] items-center justify-between`}
-                    >
-                        {logo}
-                        <div className="hidden items-center gap-9 md:flex">
-                            {links}
-                        </div>
-                        <div className="hidden md:block">{account}</div>
-                        <button
-                            onClick={() => setOpen(!open)}
-                            className="rounded-xl bg-[#f5f1e7] p-2 md:hidden"
-                            aria-label="Buka menu"
-                            aria-expanded={open}
-                        >
-                            {open ? <X size={22} /> : <Menu size={22} />}
-                        </button>
-                    </nav>
-                    {open && (
-                        <div className="flex flex-col gap-5 bg-[#fffefa] px-6 py-5 shadow-xl md:hidden">
-                            {links}
-                            {account}
-                        </div>
-                    )}
-                </header>
+                <Navbar />
 
                 <main>
+                    {/* Hero */}
                     <section
                         id="home"
                         className="relative overflow-hidden pb-24 pt-36 lg:pt-44"
                     >
                         <Blob className="-left-40 top-20 h-[450px] w-[450px] bg-[#f6c844]/25" />
                         <Blob className="-right-32 top-40 h-[500px] w-[500px] bg-[#f6c844]/15" />
-
                         <div
                             className={`${wrap} grid items-center gap-16 lg:grid-cols-2`}
                         >
@@ -196,7 +130,6 @@ export default function Welcome() {
                                     </a>
                                 </div>
                             </div>
-
                             <div className="relative mx-auto w-full max-w-[480px]">
                                 <Blob
                                     solid
@@ -211,6 +144,7 @@ export default function Welcome() {
                         </div>
                     </section>
 
+                    {/* About */}
                     <section
                         id="about"
                         className="relative overflow-hidden py-24 lg:py-32"
@@ -219,20 +153,16 @@ export default function Welcome() {
                         <div
                             className={`${wrap} grid items-center gap-16 lg:grid-cols-2`}
                         >
-                            <div className="relative isolate grid grid-cols-2 gap-4">
+                            <div className="relative isolate py-8">
                                 <Blob
                                     solid
                                     className="-inset-6 -z-10 bg-[#f6c844]/30"
                                 />
-                                <img
-                                    src={img("1495474472287-4d71bcdd2085")}
-                                    alt="Seduhan kopi"
-                                    className="mt-10 h-72 w-full rounded-3xl object-cover sm:h-80"
-                                />
-                                <img
-                                    src={img("1501339847302-ac426a4a7cbb")}
-                                    alt="Interior coffee shop"
-                                    className="h-72 w-full rounded-3xl object-cover sm:h-80"
+                                <StoryCarousel
+                                    photos={aboutPhotos.map((p) => ({
+                                        src: p.image_url,
+                                        alt: p.alt ?? "Suasana Kiat Coffee",
+                                    }))}
                                 />
                             </div>
                             <div>
@@ -254,6 +184,7 @@ export default function Welcome() {
                         </div>
                     </section>
 
+                    {/* Menu */}
                     <section
                         id="menu"
                         className="relative overflow-hidden bg-[#f7f5ee] py-24"
@@ -292,7 +223,7 @@ export default function Welcome() {
                             </div>
                             <div className="mt-12 text-center">
                                 <Link
-                                    href="/produk"
+                                    href="/menu"
                                     className={`${button} bg-[#171717] text-white`}
                                 >
                                     Lihat Selengkapnya{" "}
@@ -302,6 +233,7 @@ export default function Welcome() {
                         </div>
                     </section>
 
+                    {/* Gallery */}
                     <section
                         id="gallery"
                         className="relative overflow-hidden py-24"
@@ -312,85 +244,89 @@ export default function Welcome() {
                             <h2 className={`${title} text-center`}>
                                 Moments At Kiat
                             </h2>
-                            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                                {gallery.map((src, i) => (
-                                    <img
-                                        key={src}
-                                        src={src}
-                                        alt={`Galeri Kiat Coffee ${i + 1}`}
-                                        loading="lazy"
-                                        className="h-80 w-full rounded-3xl object-cover"
-                                    />
-                                ))}
-                            </div>
+                            <GallerySlider photos={momentPhotos} />
                         </div>
                     </section>
 
+                    {/* Contact */}
                     <section
                         id="contact"
-                        className="relative overflow-hidden bg-[#171717] py-28 text-center text-white"
+                        className="relative overflow-hidden bg-[#171717] py-28 text-white"
                     >
                         <Blob className="-right-32 -top-40 h-[500px] w-[500px] bg-[#f6c844]/20" />
                         <Blob className="-bottom-40 -left-40 h-[400px] w-[400px] bg-[#f6c844]/10" />
-                        <div className={wrap}>
-                            <h2 className={title}>
-                                Good Coffee, Great Company.
-                            </h2>
-                            <p className="mx-auto mt-6 max-w-xl leading-8 text-gray-300">
-                                Kami tunggu kedatanganmu di Kiat Coffee!
-                            </p>
-                            <a
-                                href="https://www.google.com/maps/search/?api=1&query=Kiat+Coffee+Cilegon"
-                                target="_blank"
-                                rel="noreferrer"
-                                className={`${button} mt-9 bg-[#f6c844] text-black`}
-                            >
-                                Find Our Location <ArrowUpRight size={16} />
-                            </a>
-                            <div className="mt-12 flex justify-center gap-7 text-xs text-gray-400">
-                                <span className="flex items-center gap-2">
-                                    <MapPin size={15} /> Cilegon, Banten
-                                </span>
-                                <span className="flex items-center gap-2">
-                                    <Clock3 size={15} /> Come & Enjoy
-                                </span>
+                        <div
+                            className={`${wrap} grid items-center gap-12 lg:grid-cols-2`}
+                        >
+                            <div>
+                                <h2 className={title}>
+                                    Good Coffee, Great Company.
+                                </h2>
+                                <p className="mt-6 leading-8 text-gray-300">
+                                    Kami tunggu kedatanganmu di Kiat Coffee!
+                                </p>
+                                {location && (
+                                    <ul className="mt-8 space-y-4 text-sm text-gray-300">
+                                        <li className="flex items-center gap-3">
+                                            <MapPin size={16} />{" "}
+                                            {location.address}
+                                        </li>
+                                        <li className="flex items-center gap-3">
+                                            <Phone size={16} />
+                                            <a href={`tel:${location.phone}`}>
+                                                {location.phone}
+                                            </a>
+                                        </li>
+                                        <li className="flex items-center gap-3">
+                                            <Mail size={16} />
+                                            <a
+                                                href={`mailto:${location.email}`}
+                                            >
+                                                {location.email}
+                                            </a>
+                                        </li>
+                                        <li className="flex items-start gap-3">
+                                            <Clock3
+                                                size={16}
+                                                className="mt-0.5"
+                                            />
+                                            <div>
+                                                <p>
+                                                    Senin - Jumat:{" "}
+                                                    {location.weekday_hours}
+                                                </p>
+                                                <p>
+                                                    Sabtu - Minggu:{" "}
+                                                    {location.weekend_hours}
+                                                </p>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                )}
+                                <a
+                                    href="https://www.google.com/maps/search/?api=1&query=Kiat+Coffee+Cilegon"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className={`${button} mt-9 bg-[#f6c844] text-black`}
+                                >
+                                    Find Our Location <ArrowUpRight size={16} />
+                                </a>
                             </div>
+                            {location && (
+                                <iframe
+                                    src={location.embed_url}
+                                    title="Lokasi Kiat Coffee"
+                                    loading="lazy"
+                                    allowFullScreen
+                                    referrerPolicy="no-referrer-when-downgrade"
+                                    className="h-96 w-full rounded-3xl border-0"
+                                />
+                            )}
                         </div>
                     </section>
                 </main>
 
-                <footer className="bg-[#111111] py-9 text-white">
-                    <div
-                        className={`${wrap} flex flex-col items-center justify-between gap-6 sm:flex-row`}
-                    >
-                        {logo}
-                        <p className="text-xs text-gray-400">
-                            © {new Date().getFullYear()} Kiat Coffee. All rights
-                            reserved.
-                        </p>
-                        <div className="flex gap-3">
-                            {socials.map(({ label, icon: Icon, href }) => (
-                                <a
-                                    key={label}
-                                    href={href}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    aria-label={label}
-                                    className="rounded-full border border-white/15 p-3 hover:border-[#f6c844] hover:text-[#f6c844]"
-                                >
-                                    <Icon size={17} />
-                                </a>
-                            ))}
-                            <a
-                                href="#home"
-                                aria-label="Kembali ke atas"
-                                className="rounded-full bg-[#f6c844] p-3 text-black"
-                            >
-                                <ArrowUp size={17} />
-                            </a>
-                        </div>
-                    </div>
-                </footer>
+                <Footer />
             </div>
         </>
     );
