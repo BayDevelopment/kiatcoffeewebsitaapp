@@ -1,20 +1,20 @@
-import { Head, Link } from "@inertiajs/react";
-import { useState } from "react";
+import { Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 
 type Size = { id: number; size: string; price: number };
 type Product = {
     name: string;
-    category: "makanan" | "minuman";
+    category: 'makanan' | 'minuman';
     description: string | null;
     price: number | null;
     image_url: string | null;
     sizes: Size[];
 };
 
-const rupiah = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
+const rupiah = (n: number) => `Rp${n.toLocaleString('id-ID')}`;
 
 export default function DetailProduk({ product }: { product: Product }) {
-    const isDrink = product.category === "minuman";
+    const isDrink = product.category === 'minuman';
     const [selected, setSelected] = useState<Size | undefined>(
         product.sizes[0],
     );
@@ -26,7 +26,7 @@ export default function DetailProduk({ product }: { product: Product }) {
             <main className="relative min-h-screen overflow-hidden bg-[#fffefa] px-5 py-12 text-[#171717]">
                 <div
                     aria-hidden="true"
-                    className="blob pointer-events-none absolute -left-32 top-20 h-96 w-96 bg-[#f6c844]/25 blur-3xl"
+                    className="blob pointer-events-none absolute top-20 -left-32 h-96 w-96 bg-[#f6c844]/25 blur-3xl"
                 />
                 <div className="relative mx-auto max-w-5xl">
                     <Link
@@ -50,7 +50,7 @@ export default function DetailProduk({ product }: { product: Product }) {
                         )}
 
                         <div>
-                            <p className="text-sm font-semibold capitalize text-gray-500">
+                            <p className="text-sm font-semibold text-gray-500 capitalize">
                                 {product.category}
                             </p>
                             <h1 className="mt-2 text-4xl font-extrabold">
@@ -73,7 +73,7 @@ export default function DetailProduk({ product }: { product: Product }) {
                                                 aria-pressed={
                                                     selected?.id === s.id
                                                 }
-                                                className={`rounded-2xl border-2 px-5 py-3 text-sm font-semibold capitalize ${selected?.id === s.id ? "border-[#171717] bg-[#f6c844]" : "border-black/10"}`}
+                                                className={`rounded-2xl border-2 px-5 py-3 text-sm font-semibold capitalize ${selected?.id === s.id ? 'border-[#171717] bg-[#f6c844]' : 'border-black/10'}`}
                                             >
                                                 {s.size}
                                             </button>
@@ -85,7 +85,7 @@ export default function DetailProduk({ product }: { product: Product }) {
                             <p className="mt-8 text-3xl font-extrabold">
                                 {price != null
                                     ? rupiah(price)
-                                    : "Harga belum tersedia"}
+                                    : 'Harga belum tersedia'}
                             </p>
                         </div>
                     </div>

@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
 
 type Photo = { src: string; alt: string };
 
 // posisi tiap kartu: 0 = paling depan
 const positions = [
-    "translate-x-0 translate-y-0 rotate-0 scale-100 z-40",
-    "translate-x-6 -translate-y-3 rotate-3 scale-95 z-30",
-    "translate-x-12 -translate-y-6 rotate-6 scale-90 z-20",
-    "translate-x-16 -translate-y-8 rotate-12 scale-[0.85] z-10",
+    'translate-x-0 translate-y-0 rotate-0 scale-100 z-40',
+    'translate-x-6 -translate-y-3 rotate-3 scale-95 z-30',
+    'translate-x-12 -translate-y-6 rotate-6 scale-90 z-20',
+    'translate-x-16 -translate-y-8 rotate-12 scale-[0.85] z-10',
 ];
 
 export default function StoryCarousel({ photos }: { photos: Photo[] }) {
@@ -29,7 +29,7 @@ export default function StoryCarousel({ photos }: { photos: Photo[] }) {
 
     useEffect(() => {
         const reduced = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
+            '(prefers-reduced-motion: reduce)',
         ).matches;
         if (paused || reduced) return;
         const id = window.setTimeout(next, 3000);
@@ -56,7 +56,7 @@ export default function StoryCarousel({ photos }: { photos: Photo[] }) {
                         alt={photo.alt}
                         className={`absolute inset-0 h-full w-full rounded-3xl border-4 border-white object-cover shadow-xl transition-all duration-300 ease-out motion-reduce:transition-none ${
                             out
-                                ? "z-50 -translate-x-3/4 -rotate-12"
+                                ? 'z-50 -translate-x-3/4 -rotate-12'
                                 : positions[Math.min(pos, positions.length - 1)]
                         }`}
                     />

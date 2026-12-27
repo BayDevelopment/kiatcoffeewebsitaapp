@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 
 type Photo = { id: number; image_url: string; alt: string | null };
 
@@ -11,7 +11,7 @@ export default function GallerySlider({ photos }: { photos: Photo[] }) {
     const visible = photos.slice(current * PER_PAGE, (current + 1) * PER_PAGE);
 
     const button =
-        "h-11 w-11 rounded-full bg-[#f6c844] text-xl disabled:cursor-not-allowed disabled:opacity-40";
+        'h-11 w-11 rounded-full bg-[#f6c844] text-xl disabled:cursor-not-allowed disabled:opacity-40';
 
     return (
         <div className="mt-12">
@@ -20,7 +20,7 @@ export default function GallerySlider({ photos }: { photos: Photo[] }) {
                     <img
                         key={photo.id}
                         src={photo.image_url}
-                        alt={photo.alt ?? "Galeri Kiat Coffee"}
+                        alt={photo.alt ?? 'Galeri Kiat Coffee'}
                         loading="lazy"
                         className="h-80 w-full rounded-3xl object-cover"
                     />

@@ -1,13 +1,13 @@
-import { Coffee } from "lucide-react";
+import { Coffee } from 'lucide-react';
 
-export const wrap = "relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10";
+export const wrap = 'relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10';
 export const title =
-    "text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl";
+    'text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl';
 export const button =
-    "inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-xs font-bold transition hover:-translate-y-0.5";
+    'inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-xs font-bold transition hover:-translate-y-0.5';
 
 export function Blob({
-    className = "",
+    className = '',
     solid = false,
 }: {
     className?: string;
@@ -16,7 +16,7 @@ export function Blob({
     return (
         <div
             aria-hidden="true"
-            className={`blob pointer-events-none absolute ${solid ? "" : "blur-3xl"} ${className}`}
+            className={`blob pointer-events-none absolute ${solid ? '' : 'blur-3xl'} ${className}`}
         />
     );
 }

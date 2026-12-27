@@ -1,29 +1,29 @@
-import { Head, Link } from "@inertiajs/react";
-import { useState } from "react";
+import { Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 
 type Product = {
     id: number;
     name: string;
     slug: string;
-    category: "makanan" | "minuman";
+    category: 'makanan' | 'minuman';
     price: number | null;
     image_url: string | null;
     sizes: { price: number }[];
 };
 
-const rupiah = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
+const rupiah = (n: number) => `Rp${n.toLocaleString('id-ID')}`;
 
 const label = (p: Product) => {
-    if (p.category === "makanan") return rupiah(p.price ?? 0);
+    if (p.category === 'makanan') return rupiah(p.price ?? 0);
     return p.sizes.length
         ? `Mulai dari ${rupiah(p.sizes[0].price)}`
-        : "Harga belum tersedia";
+        : 'Harga belum tersedia';
 };
 
 export default function AllProduk({ products }: { products: Product[] }) {
-    const [filter, setFilter] = useState("semua");
+    const [filter, setFilter] = useState('semua');
     const list = products.filter(
-        (p) => filter === "semua" || p.category === filter,
+        (p) => filter === 'semua' || p.category === filter,
     );
 
     return (
@@ -32,7 +32,7 @@ export default function AllProduk({ products }: { products: Product[] }) {
             <main className="relative min-h-screen overflow-hidden bg-[#fffefa] px-5 py-12 text-[#171717]">
                 <div
                     aria-hidden="true"
-                    className="blob pointer-events-none absolute -right-32 -top-20 h-96 w-96 bg-[#f6c844]/25 blur-3xl"
+                    className="blob pointer-events-none absolute -top-20 -right-32 h-96 w-96 bg-[#f6c844]/25 blur-3xl"
                 />
                 <div className="relative mx-auto max-w-6xl">
                     <Link
@@ -46,12 +46,12 @@ export default function AllProduk({ products }: { products: Product[] }) {
                     </h1>
 
                     <div className="mt-6 flex gap-2">
-                        {["semua", "makanan", "minuman"].map((f) => (
+                        {['semua', 'makanan', 'minuman'].map((f) => (
                             <button
                                 key={f}
                                 onClick={() => setFilter(f)}
                                 aria-pressed={filter === f}
-                                className={`rounded-full px-5 py-2 text-sm font-semibold capitalize ${filter === f ? "bg-[#171717] text-white" : "bg-[#f5f1e7]"}`}
+                                className={`rounded-full px-5 py-2 text-sm font-semibold capitalize ${filter === f ? 'bg-[#171717] text-white' : 'bg-[#f5f1e7]'}`}
                             >
                                 {f}
                             </button>

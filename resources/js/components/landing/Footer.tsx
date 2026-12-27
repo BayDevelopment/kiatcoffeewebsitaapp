@@ -1,18 +1,18 @@
-import { ArrowUp, Camera, MessageCircle, Music2 } from "lucide-react";
-import { Logo, wrap } from "./shared";
+import { ArrowUp, Camera, MessageCircle, Music2 } from 'lucide-react';
+import { Logo, wrap } from './shared';
 
 // Ganti dengan akun asli Kiat Coffee
 const socials = [
     {
-        label: "Instagram",
+        label: 'Instagram',
         icon: Camera,
-        href: "https://instagram.com/USERNAME",
+        href: 'https://instagram.com/USERNAME',
     },
-    { label: "TikTok", icon: Music2, href: "https://tiktok.com/@USERNAME" },
+    { label: 'TikTok', icon: Music2, href: 'https://tiktok.com/@USERNAME' },
     {
-        label: "WhatsApp",
+        label: 'WhatsApp',
         icon: MessageCircle,
-        href: "https://wa.me/628XXXXXXXXXX",
+        href: 'https://wa.me/628XXXXXXXXXX',
     },
 ];
 
