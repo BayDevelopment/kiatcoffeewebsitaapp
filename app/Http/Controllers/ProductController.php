@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         return Inertia::render('product/all-product', [
             'products' => Product::with('sizes')
@@ -17,7 +18,7 @@ class ProductController extends Controller
         ]);
     }
 
-    public function show(Product $product)
+    public function show(Product $product): Response
     {
         abort_unless($product->is_available, 404);
 

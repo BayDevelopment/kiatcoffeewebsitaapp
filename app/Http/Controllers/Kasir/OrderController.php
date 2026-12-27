@@ -9,10 +9,11 @@ use App\Services\OrderService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class OrderController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         return Inertia::render('kasir/orders', [
             'orders' => Order::with('items')->latest()->paginate(20),
@@ -21,7 +22,7 @@ class OrderController extends Controller
     }
 
     // pembeli langsung di kasir: buat pesanan sekaligus bayar
-    public function store(Request $request, OrderService $service)
+    public function store(Request $request, OrderService $service): \Symfony\Component\HttpFoundation\Response
     {
         $data = $request->validate(OrderService::RULES + $this->paymentRules());
 
@@ -34,7 +35,7 @@ class OrderController extends Controller
     }
 
     // bayar pesanan yang dibuat customer
-    public function pay(Request $request, Order $order, OrderService $service)
+    public function pay(Request $request, Order $order, OrderService $service): \Symfony\Component\HttpFoundation\Response
     {
         $data = $request->validate($this->paymentRules());
         $service->pay($order, $data['payment_method'], $data['paid_amount'] ?? null, $request->user()->id);
@@ -42,7 +43,7 @@ class OrderController extends Controller
         return back()->with('success', 'Pembayaran berhasil.');
     }
 
-    public function complete(Order $order)
+    public function complete(Order $order): \Symfony\Component\HttpFoundation\Response
     {
         abort_unless($order->status === 'paid', 422, 'Pesanan belum dibayar.');
         $order->update(['status' => 'completed']);
@@ -50,7 +51,7 @@ class OrderController extends Controller
         return back();
     }
 
-    public function cancel(Order $order)
+    public function cancel(Order $order): \Symfony\Component\HttpFoundation\Response
     {
         abort_unless($order->status === 'pending', 422, 'Pesanan tidak bisa dibatalkan.');
         $order->update(['status' => 'cancelled']);
@@ -58,6 +59,7 @@ class OrderController extends Controller
         return back();
     }
 
+    /** @return array<string, array<int, string>> */
     private function paymentRules(): array
     {
         return [

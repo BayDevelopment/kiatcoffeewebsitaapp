@@ -9,31 +9,32 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         return Inertia::render('kasir/products', [
             'products' => Product::with('sizes')->latest()->get(),
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $this->save($request, new Product);
 
         return back()->with('success', 'Produk ditambahkan.');
     }
 
-    public function update(Request $request, Product $product)
+    public function update(Request $request, Product $product): \Symfony\Component\HttpFoundation\Response
     {
         $this->save($request, $product);
 
         return back()->with('success', 'Produk diperbarui.');
     }
 
-    public function destroy(Product $product)
+    public function destroy(Product $product): \Symfony\Component\HttpFoundation\Response
     {
         if ($product->image) {
             Storage::disk('public')->delete($product->image);
@@ -67,7 +68,7 @@ class ProductController extends Controller
         }
 
         if (! $product->exists) {
-            $data['slug'] = Str::slug($data['name']) . '-' . Str::lower(Str::random(4));
+            $data['slug'] = Str::slug($data['name']).'-'.Str::lower(Str::random(4));
         }
 
         if ($request->hasFile('image')) {

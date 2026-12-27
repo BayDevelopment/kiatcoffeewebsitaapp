@@ -19,18 +19,19 @@ class OrderService
     ];
 
     // harga selalu diambil dari database, bukan dari frontend
+    /** @param  array<string, mixed>  $data */
     public function create(array $data): Order
     {
         return DB::transaction(function () use ($data) {
             $order = Order::create([
-                'code' => 'KC-' . now()->format('ymd') . '-' . Str::upper(Str::random(5)),
+                'code' => 'KC-'.now()->format('ymd').'-'.Str::upper(Str::random(5)),
                 'customer_name' => $data['customer_name'],
             ]);
 
             $total = 0;
 
             foreach ($data['items'] as $i => $item) {
-                $product = Product::with('sizes')->find($item['product_id']);
+                $product = Product::with('sizes')->findOrFail((int) $item['product_id']);
 
                 if (! $product->is_available) {
                     throw ValidationException::withMessages([

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -15,6 +16,7 @@ class Moment extends Model
 
     protected $appends = ['image_url'];
 
+    /** @return Attribute<string, never> */
     protected function imageUrl(): Attribute
     {
         return Attribute::get(function () {
@@ -22,7 +24,7 @@ class Moment extends Model
                 return $this->image;
             }
 
-            /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+            /** @var FilesystemAdapter $disk */
             $disk = Storage::disk('public');
 
             return $disk->url($this->image);
