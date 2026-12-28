@@ -16,9 +16,9 @@ class GuestController extends Controller
     public function index(): Response
     {
         return Inertia::render('welcome', [
-            'menuItems' => $this->menuItems(),
-            'galleries' => $this->photos(Gallery::class),
-            'moments' => $this->photos(Moment::class),
+            'menuItems' => Inertia::defer(fn() => $this->menuItems()),
+            'galleries' => Inertia::defer(fn() => $this->photos(Gallery::class)),
+            'moments' => Inertia::defer(fn() => $this->photos(Moment::class)),
             'location' => Location::first()?->only([
                 'address',
                 'phone',

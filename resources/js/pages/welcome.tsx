@@ -1,13 +1,19 @@
-import { Head, Link } from "@inertiajs/react";
+import { Deferred, Head, Link } from "@inertiajs/react";
 import {
     ArrowDown,
     ArrowUpRight,
     Clock3,
+    Coffee,
     Mail,
     MapPin,
     Phone,
 } from "lucide-react";
-import GallerySlider from "@/components/GallerySlider";
+import {
+    AboutSkeleton,
+    MenuSkeleton,
+    MomentsSkeleton,
+} from "@/components/landing/Skeletons";
+import MomentsMarquee from "@/components/MomentsMarquee";
 import Footer from "@/components/landing/Footer";
 import Navbar from "@/components/landing/Navbar";
 import { Blob, button, title, wrap } from "@/components/landing/shared";
@@ -156,12 +162,17 @@ export default function Welcome({
                                     solid
                                     className="-inset-6 -z-10 bg-[#f6c844]/30"
                                 />
-                                <StoryCarousel
-                                    photos={aboutPhotos.map((p) => ({
-                                        src: p.image_url,
-                                        alt: p.alt ?? "Suasana Kiat Coffee",
-                                    }))}
-                                />
+                                <Deferred
+                                    data="galleries"
+                                    fallback={<AboutSkeleton />}
+                                >
+                                    <StoryCarousel
+                                        photos={aboutPhotos.map((p) => ({
+                                            src: p.image_url,
+                                            alt: p.alt ?? "Suasana Kiat Coffee",
+                                        }))}
+                                    />
+                                </Deferred>
                             </div>
                             <div>
                                 <h2 className={title}>
@@ -195,78 +206,88 @@ export default function Welcome({
                                 terbaikmu.
                             </p>
 
-                            {menuItems.length === 0 ? (
-                                <div className="mt-12 rounded-3xl border border-dashed border-black/15 bg-white px-6 py-12 text-center">
-                                    <p className="text-lg font-extrabold">
-                                        Produk belum ready
-                                    </p>
-                                    <p className="mt-2 text-sm text-gray-600">
-                                        Menu andalan kami sedang disiapkan. Cek
-                                        lagi nanti, ya!
-                                    </p>
-                                </div>
-                            ) : (
-                                <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-                                    {menuItems.map((item) => (
-                                        <article
-                                            key={item.id}
-                                            className="overflow-hidden rounded-3xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
-                                        >
-                                            <div className="relative">
-                                                <img
-                                                    src={
-                                                        item.image ??
-                                                        fallbackMenuImage
-                                                    }
-                                                    alt={item.name}
-                                                    loading="lazy"
-                                                    className="h-60 w-full object-cover"
-                                                />
-                                                <div className="absolute top-4 left-4 flex gap-2">
-                                                    {item.isBestSeller && (
-                                                        <span className="rounded-full bg-[#f6c844] px-3 py-1 text-xs font-bold text-[#171717]">
-                                                            Best Seller
-                                                        </span>
-                                                    )}
-                                                    {item.isNew && (
-                                                        <span className="rounded-full bg-[#171717] px-3 py-1 text-xs font-bold text-white">
-                                                            New
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </div>
-                                            <div className="p-6">
-                                                <h3 className="text-lg font-extrabold">
-                                                    {item.name}
-                                                </h3>
-                                                <p className="mt-2 text-sm leading-7 text-gray-600">
-                                                    {item.desc}
-                                                </p>
-                                                {item.price != null && (
-                                                    <p className="mt-5 text-sm font-bold text-[#946c0a]">
-                                                        {item.startsFrom &&
-                                                            "Mulai dari "}
-                                                        Rp{" "}
-                                                        {item.price.toLocaleString(
-                                                            "id-ID",
+                            <Deferred
+                                data="menuItems"
+                                fallback={<MenuSkeleton />}
+                            >
+                                {menuItems.length === 0 ? (
+                                    <div className="mt-12 flex flex-col items-center py-8 text-center">
+                                        <Coffee
+                                            size={48}
+                                            className="text-[#946c0a]"
+                                        />
+                                        <p className="mt-4 text-lg font-extrabold">
+                                            Produk belum ready
+                                        </p>
+                                        <p className="mt-2 text-sm text-gray-600">
+                                            Menu andalan kami sedang disiapkan.
+                                            Cek lagi nanti, ya!
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                                            {menuItems.map((item) => (
+                                                <article
+                                                    key={item.id}
+                                                    className="overflow-hidden rounded-3xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+                                                >
+                                                    <div className="relative">
+                                                        <img
+                                                            src={
+                                                                item.image ??
+                                                                fallbackMenuImage
+                                                            }
+                                                            alt={item.name}
+                                                            loading="lazy"
+                                                            className="h-60 w-full object-cover"
+                                                        />
+                                                        <div className="absolute top-4 left-4 flex gap-2">
+                                                            {item.isBestSeller && (
+                                                                <span className="rounded-full bg-[#f6c844] px-3 py-1 text-xs font-bold text-[#171717]">
+                                                                    Best Seller
+                                                                </span>
+                                                            )}
+                                                            {item.isNew && (
+                                                                <span className="rounded-full bg-[#171717] px-3 py-1 text-xs font-bold text-white">
+                                                                    New
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                    <div className="p-6">
+                                                        <h3 className="text-lg font-extrabold">
+                                                            {item.name}
+                                                        </h3>
+                                                        <p className="mt-2 text-sm leading-7 text-gray-600">
+                                                            {item.desc}
+                                                        </p>
+                                                        {item.price != null && (
+                                                            <p className="mt-5 text-sm font-bold text-[#946c0a]">
+                                                                {item.startsFrom &&
+                                                                    "Mulai dari "}
+                                                                Rp{" "}
+                                                                {item.price.toLocaleString(
+                                                                    "id-ID",
+                                                                )}
+                                                            </p>
                                                         )}
-                                                    </p>
-                                                )}
-                                            </div>
-                                        </article>
-                                    ))}
-                                </div>
-                            )}
-
-                            <div className="mt-12 text-center">
-                                <Link
-                                    href="/produk"
-                                    className={`${button} bg-[#171717] text-white`}
-                                >
-                                    Lihat Selengkapnya{" "}
-                                    <ArrowUpRight size={15} />
-                                </Link>
-                            </div>
+                                                    </div>
+                                                </article>
+                                            ))}
+                                        </div>
+                                        <div className="mt-12 text-center">
+                                            <Link
+                                                href="/produk"
+                                                className={`${button} bg-[#171717] text-white`}
+                                            >
+                                                Lihat Selengkapnya{" "}
+                                                <ArrowUpRight size={15} />
+                                            </Link>
+                                        </div>
+                                    </>
+                                )}
+                            </Deferred>
                         </div>
                     </section>
 
@@ -281,7 +302,14 @@ export default function Welcome({
                             <h2 className={`${title} text-center`}>
                                 Moments At Kiat
                             </h2>
-                            <GallerySlider photos={momentPhotos} />
+                        </div>
+                        <div className="relative">
+                            <Deferred
+                                data="moments"
+                                fallback={<MomentsSkeleton />}
+                            >
+                                <MomentsMarquee photos={momentPhotos} />
+                            </Deferred>
                         </div>
                     </section>
 
