@@ -41,7 +41,7 @@ export default function Navbar() {
             <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between rounded-full border border-black/5 bg-white/80 pr-2 pl-5 shadow-lg backdrop-blur-xl">
                 <a href="/#home">
                     <img
-                        src="/logo-navbar.png"
+                        src="/logo-navbar-v2.png"
                         alt="Kiat Coffee"
                         className="h-10 w-auto"
                     />
