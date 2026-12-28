@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link } from "@inertiajs/react";
 import {
     ArrowDown,
     ArrowUpRight,
@@ -6,14 +6,25 @@ import {
     Mail,
     MapPin,
     Phone,
-} from 'lucide-react';
-import GallerySlider from '@/components/GallerySlider';
-import Footer from '@/components/landing/Footer';
-import Navbar from '@/components/landing/Navbar';
-import { Blob, button, title, wrap } from '@/components/landing/shared';
-import StoryCarousel from '@/components/StoryCarousel';
+} from "lucide-react";
+import GallerySlider from "@/components/GallerySlider";
+import Footer from "@/components/landing/Footer";
+import Navbar from "@/components/landing/Navbar";
+import { Blob, button, title, wrap } from "@/components/landing/shared";
+import StoryCarousel from "@/components/StoryCarousel";
 
 type Photo = { id: number; image_url: string; alt: string | null };
+
+type MenuItem = {
+    id: number;
+    name: string;
+    desc: string | null;
+    image: string | null;
+    price: number | null;
+    startsFrom: boolean;
+    isBestSeller: boolean;
+    isNew: boolean;
+};
 
 type Location = {
     address: string;
@@ -25,6 +36,7 @@ type Location = {
 };
 
 type Props = {
+    menuItems?: MenuItem[];
     galleries?: Photo[];
     moments?: Photo[];
     location?: Location | null;
@@ -33,51 +45,37 @@ type Props = {
 const img = (id: string) =>
     `https://images.unsplash.com/photo-${id}?w=900&q=85`;
 
-const menuItems = [
-    {
-        name: 'Signature Coffee',
-        desc: 'Pilihan kopi spesial dengan cita rasa khas.',
-        price: 'Rp18.000',
-        image: img('1461023058943-07fcbe16d735'),
-    },
-    {
-        name: 'Creamy Latte',
-        desc: 'Perpaduan espresso dan susu yang lembut.',
-        price: 'Rp22.000',
-        image: img('1495474472287-4d71bcdd2085'),
-    },
-    {
-        name: 'Fresh Coffee',
-        desc: 'Kesegaran kopi untuk menemani harimu.',
-        price: 'Rp20.000',
-        image: img('1514432324607-a09d9b4aefdd'),
-    },
-];
-
 // dipakai kalau database masih kosong
 const toPhotos = (ids: string[], alt: string): Photo[] =>
     ids.map((id, i) => ({ id: i, image_url: img(id), alt }));
 
 const defaultGalleries = toPhotos(
     [
-        '1495474472287-4d71bcdd2085',
-        '1501339847302-ac426a4a7cbb',
-        '1509042239860-f550ce710b93',
-        '1554118811-1e0d58224f24',
+        "1495474472287-4d71bcdd2085",
+        "1501339847302-ac426a4a7cbb",
+        "1509042239860-f550ce710b93",
+        "1554118811-1e0d58224f24",
     ],
-    'Suasana Kiat Coffee',
+    "Suasana Kiat Coffee",
 );
 
 const defaultMoments = toPhotos(
     [
-        '1442512595331-e89e73853f31',
-        '1495474472287-4d71bcdd2085',
-        '1445116572660-236099ec97a0',
+        "1442512595331-e89e73853f31",
+        "1495474472287-4d71bcdd2085",
+        "1445116572660-236099ec97a0",
     ],
-    'Momen di Kiat Coffee',
+    "Momen di Kiat Coffee",
 );
 
-export default function Welcome({ galleries, moments, location }: Props) {
+const fallbackMenuImage = img("1461023058943-07fcbe16d735");
+
+export default function Welcome({
+    menuItems = [],
+    galleries,
+    moments,
+    location,
+}: Props) {
     const aboutPhotos = galleries?.length ? galleries : defaultGalleries;
     const momentPhotos = moments?.length ? moments : defaultMoments;
 
@@ -136,7 +134,7 @@ export default function Welcome({ galleries, moments, location }: Props) {
                                     className="-inset-6 bg-[#f6c844]/50 sm:-inset-10"
                                 />
                                 <img
-                                    src={img('1442512595331-e89e73853f31')}
+                                    src={img("1442512595331-e89e73853f31")}
                                     alt="Suasana coffee shop Kiat Coffee"
                                     className="relative aspect-[4/4.4] w-full rounded-[42%_42%_28px_28px] border-8 border-white object-cover shadow-2xl"
                                 />
@@ -161,7 +159,7 @@ export default function Welcome({ galleries, moments, location }: Props) {
                                 <StoryCarousel
                                     photos={aboutPhotos.map((p) => ({
                                         src: p.image_url,
-                                        alt: p.alt ?? 'Suasana Kiat Coffee',
+                                        alt: p.alt ?? "Suasana Kiat Coffee",
                                     }))}
                                 />
                             </div>
@@ -193,40 +191,73 @@ export default function Welcome({ galleries, moments, location }: Props) {
                         <div className={wrap}>
                             <h2 className={title}>Our Special Menu</h2>
                             <p className="mt-4 text-gray-600">
-                                Minuman untuk menemani setiap momen terbaikmu.
+                                Minuman dan makanan untuk menemani setiap momen
+                                terbaikmu.
                             </p>
-                            <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-                                {menuItems.map((item) => (
-                                    <article
-                                        key={item.name}
-                                        className="overflow-hidden rounded-3xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
-                                    >
-                                        <img
-                                            src={item.image}
-                                            alt={item.name}
-                                            loading="lazy"
-                                            className="h-60 w-full object-cover"
-                                        />
-                                        <div className="p-6">
-                                            <h3 className="text-lg font-extrabold">
-                                                {item.name}
-                                            </h3>
-                                            <p className="mt-2 text-sm leading-7 text-gray-600">
-                                                {item.desc}
-                                            </p>
-                                            <p className="mt-5 text-sm font-bold text-[#946c0a]">
-                                                Mulai dari {item.price}
-                                            </p>
-                                        </div>
-                                    </article>
-                                ))}
-                            </div>
+
+                            {menuItems.length === 0 ? (
+                                <p className="mt-12 text-center text-gray-500">
+                                    Menu segera hadir.
+                                </p>
+                            ) : (
+                                <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                                    {menuItems.map((item) => (
+                                        <article
+                                            key={item.id}
+                                            className="overflow-hidden rounded-3xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+                                        >
+                                            <div className="relative">
+                                                <img
+                                                    src={
+                                                        item.image ??
+                                                        fallbackMenuImage
+                                                    }
+                                                    alt={item.name}
+                                                    loading="lazy"
+                                                    className="h-60 w-full object-cover"
+                                                />
+                                                <div className="absolute top-4 left-4 flex gap-2">
+                                                    {item.isBestSeller && (
+                                                        <span className="rounded-full bg-[#f6c844] px-3 py-1 text-xs font-bold text-[#171717]">
+                                                            Best Seller
+                                                        </span>
+                                                    )}
+                                                    {item.isNew && (
+                                                        <span className="rounded-full bg-[#171717] px-3 py-1 text-xs font-bold text-white">
+                                                            New
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div className="p-6">
+                                                <h3 className="text-lg font-extrabold">
+                                                    {item.name}
+                                                </h3>
+                                                <p className="mt-2 text-sm leading-7 text-gray-600">
+                                                    {item.desc}
+                                                </p>
+                                                {item.price != null && (
+                                                    <p className="mt-5 text-sm font-bold text-[#946c0a]">
+                                                        {item.startsFrom &&
+                                                            "Mulai dari "}
+                                                        Rp{" "}
+                                                        {item.price.toLocaleString(
+                                                            "id-ID",
+                                                        )}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </article>
+                                    ))}
+                                </div>
+                            )}
+
                             <div className="mt-12 text-center">
                                 <Link
                                     href="/menu"
                                     className={`${button} bg-[#171717] text-white`}
                                 >
-                                    Lihat Selengkapnya{' '}
+                                    Lihat Selengkapnya{" "}
                                     <ArrowUpRight size={15} />
                                 </Link>
                             </div>
@@ -268,7 +299,7 @@ export default function Welcome({ galleries, moments, location }: Props) {
                                 {location && (
                                     <ul className="mt-8 space-y-4 text-sm text-gray-300">
                                         <li className="flex items-center gap-3">
-                                            <MapPin size={16} />{' '}
+                                            <MapPin size={16} />{" "}
                                             {location.address}
                                         </li>
                                         <li className="flex items-center gap-3">
@@ -292,11 +323,11 @@ export default function Welcome({ galleries, moments, location }: Props) {
                                             />
                                             <div>
                                                 <p>
-                                                    Senin - Jumat:{' '}
+                                                    Senin - Jumat:{" "}
                                                     {location.weekday_hours}
                                                 </p>
                                                 <p>
-                                                    Sabtu - Minggu:{' '}
+                                                    Sabtu - Minggu:{" "}
                                                     {location.weekend_hours}
                                                 </p>
                                             </div>

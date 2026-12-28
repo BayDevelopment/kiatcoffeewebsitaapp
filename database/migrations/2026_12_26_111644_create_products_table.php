@@ -17,6 +17,8 @@ return new class extends Migration
             $table->unsignedInteger('price')->nullable(); // khusus makanan
             $table->string('image')->nullable(); // URL atau path di storage
             $table->boolean('is_available')->default(true);
+            $table->boolean('is_best_seller')->default(false);
+            $table->boolean('is_new')->default(false);
             $table->timestamps();
         });
     }
