@@ -1,15 +1,15 @@
-import { Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
-import { useState } from 'react';
-import { button } from '@/components/landing/shared';
-import { dashboard, login } from '@/routes';
+import { Link, usePage } from "@inertiajs/react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { useState } from "react";
+import { button } from "@/components/landing/shared";
+import { dashboard, login } from "@/routes";
 
 const navLinks = [
-    ['Home', '#home'],
-    ['About', '#about'],
-    ['Our Menu', '#menu'],
-    ['Gallery', '#gallery'],
-    ['Contact', '#contact'],
+    ["Home", "/#home"],
+    ["About", "/#about"],
+    ["Our Menu", "/#menu"],
+    ["Gallery", "/#gallery"],
+    ["Contact", "/#contact"],
 ];
 
 export default function Navbar() {
@@ -21,7 +21,7 @@ export default function Navbar() {
             href={auth.user ? dashboard() : login()}
             className={`${button} bg-[#171717] text-white`}
         >
-            {auth.user ? 'Dashboard' : 'Get Started'} <ArrowUpRight size={15} />
+            {auth.user ? "Dashboard" : "Get Started"} <ArrowUpRight size={15} />
         </Link>
     );
 
@@ -39,7 +39,7 @@ export default function Navbar() {
     return (
         <header className="fixed inset-x-0 top-4 z-50 px-4">
             <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between rounded-full border border-black/5 bg-white/80 pr-2 pl-5 shadow-lg backdrop-blur-xl">
-                <a href="#home">
+                <a href="/#home">
                     <img
                         src="/logo-navbar.png"
                         alt="Kiat Coffee"
@@ -54,7 +54,7 @@ export default function Navbar() {
                     type="button"
                     onClick={() => setOpen(!open)}
                     className="rounded-full bg-[#f5f1e7] p-3 lg:hidden"
-                    aria-label="Buka menu"
+                    aria-label={open ? "Tutup menu" : "Buka menu"}
                     aria-expanded={open}
                 >
                     {open ? <X size={20} /> : <Menu size={20} />}

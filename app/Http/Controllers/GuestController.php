@@ -15,7 +15,7 @@ class GuestController extends Controller
 {
     public function index(): Response
     {
-        return Inertia::render('welcome', [ // samakan dengan nama file page
+        return Inertia::render('welcome', [
             'menuItems' => $this->menuItems(),
             'galleries' => $this->photos(Gallery::class),
             'moments' => $this->photos(Moment::class),
@@ -58,14 +58,14 @@ class GuestController extends Controller
     {
         return $model::latest()->get()->map(fn($photo) => [
             'id' => $photo->id,
-            'image_url' => $this->imageUrl($photo->image),
+            'image_url' => $this->imageUrl($photo->image_url ?? $photo->image),
             'alt' => $photo->alt,
         ]);
     }
 
     private function imageUrl(?string $path): ?string
     {
-        if (! $path || Str::startsWith($path, 'http')) {
+        if (! $path || Str::startsWith($path, ['http', '/storage/'])) {
             return $path;
         }
 

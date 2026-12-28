@@ -254,7 +254,7 @@ export default function Welcome({
 
                             <div className="mt-12 text-center">
                                 <Link
-                                    href="/menu"
+                                    href="/produk"
                                     className={`${button} bg-[#171717] text-white`}
                                 >
                                     Lihat Selengkapnya{" "}
