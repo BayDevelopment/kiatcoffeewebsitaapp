@@ -13,17 +13,36 @@ use Illuminate\Support\Str;
 /**
  * @property int $id
  * @property string $name
+ * @property string $slug
  * @property string $category
+ * @property string|null $description
  * @property int|null $price
  * @property string|null $image
+ * @property string|null $image_url
  * @property bool $is_available
+ * @property bool $is_best_seller
+ * @property bool $is_new
  * @property Collection<int, ProductSize> $sizes
  */
 class Product extends Model
 {
-    protected $fillable = ['name', 'slug', 'category', 'description', 'price', 'image', 'is_available'];
+    protected $fillable = [
+        'name',
+        'slug',
+        'category',
+        'description',
+        'price',
+        'image',
+        'is_available',
+        'is_best_seller',
+        'is_new',
+    ];
 
-    protected $casts = ['is_available' => 'boolean'];
+    protected $casts = [
+        'is_available' => 'boolean',
+        'is_best_seller' => 'boolean',
+        'is_new' => 'boolean',
+    ];
 
     protected $appends = ['image_url'];
 
@@ -41,7 +60,7 @@ class Product extends Model
                 return null;
             }
 
-            if (Str::startsWith($this->image, 'http')) {
+            if (Str::startsWith($this->image, ['http', '/storage/'])) {
                 return $this->image;
             }
 
