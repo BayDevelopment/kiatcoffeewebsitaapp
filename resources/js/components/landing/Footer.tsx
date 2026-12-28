@@ -1,10 +1,9 @@
-import { Camera } from "lucide-react";
+import { usePage } from "@inertiajs/react";
+import { ArrowUp } from "lucide-react";
+import { FaInstagram } from "react-icons/fa6";
 import { wrap } from "./shared";
 
-// Ganti USERNAME dengan akun Instagram asli Kiat Coffee
-const instagramUrl = "https://instagram.com/USERNAME";
-
-export default function Footer() {
+export default function Footer({ instagram }: { instagram?: string | null }) {
     return (
         <footer className="bg-[#111111] py-9 text-white">
             <div
@@ -14,15 +13,29 @@ export default function Footer() {
                     © {new Date().getFullYear()} Kiat Coffee. All rights
                     reserved.
                 </p>
-                <a
-                    href={instagramUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-3 text-xs font-bold hover:border-[#f6c844] hover:text-[#f6c844]"
-                >
-                    <Camera size={17} />
-                    Instagram
-                </a>
+                <div className="flex gap-3">
+                    {instagram && (
+                        <a
+                            href={`https://instagram.com/${instagram}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label="Instagram Kiat Coffee"
+                            className="rounded-full border border-white/15 p-3 hover:border-[#f6c844] hover:text-[#f6c844]"
+                        >
+                            <FaInstagram size={17} />
+                        </a>
+                    )}
+                    <button
+                        type="button"
+                        onClick={() =>
+                            window.scrollTo({ top: 0, behavior: "smooth" })
+                        }
+                        aria-label="Kembali ke atas"
+                        className="rounded-full bg-[#f6c844] p-3 text-black"
+                    >
+                        <ArrowUp size={17} />
+                    </button>
+                </div>
             </div>
         </footer>
     );

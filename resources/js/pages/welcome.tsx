@@ -46,6 +46,7 @@ type Props = {
     galleries?: Photo[];
     moments?: Photo[];
     location?: Location | null;
+    instagram?: string | null;
 };
 
 const img = (id: string) =>
@@ -81,6 +82,7 @@ export default function Welcome({
     galleries,
     moments,
     location,
+    instagram,
 }: Props) {
     const aboutPhotos = galleries?.length ? galleries : defaultGalleries;
     const momentPhotos = moments?.length ? moments : defaultMoments;
@@ -391,7 +393,7 @@ export default function Welcome({
                     </section>
                 </main>
 
-                <Footer />
+                <Footer instagram={instagram} />
             </div>
         </>
     );

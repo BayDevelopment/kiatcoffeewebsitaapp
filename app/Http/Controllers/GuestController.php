@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\InstagramAccount;
 
 class GuestController extends Controller
 {
@@ -19,6 +20,7 @@ class GuestController extends Controller
             'menuItems' => Inertia::defer(fn() => $this->menuItems()),
             'galleries' => Inertia::defer(fn() => $this->photos(Gallery::class)),
             'moments' => Inertia::defer(fn() => $this->photos(Moment::class)),
+            'instagram' => InstagramAccount::value('username'),
             'location' => Location::first()?->only([
                 'address',
                 'phone',

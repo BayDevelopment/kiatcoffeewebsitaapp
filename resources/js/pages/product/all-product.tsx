@@ -1,99 +1,188 @@
-import { Head, Link } from '@inertiajs/react';
-import { useState } from 'react';
+import { Head, Link } from "@inertiajs/react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Coffee } from "lucide-react";
 
 type Product = {
     id: number;
     name: string;
-    slug: string;
-    category: 'makanan' | 'minuman';
+    description: string | null;
+    category: "makanan" | "minuman";
     price: number | null;
     image_url: string | null;
-    sizes: { price: number }[];
+    sizes: { size: "small" | "medium" | "large"; price: number }[];
 };
 
-const rupiah = (n: number) => `Rp${n.toLocaleString('id-ID')}`;
-
-const label = (p: Product) => {
-    if (p.category === 'makanan') return rupiah(p.price ?? 0);
-    return p.sizes.length
-        ? `Mulai dari ${rupiah(p.sizes[0].price)}`
-        : 'Harga belum tersedia';
+type Paginated = {
+    data: Product[];
+    current_page: number;
+    last_page: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
 };
 
-export default function AllProduk({ products }: { products: Product[] }) {
-    const [filter, setFilter] = useState('semua');
-    const list = products.filter(
-        (p) => filter === 'semua' || p.category === filter,
+type Props = {
+    products: Paginated;
+    kategori: "semua" | "makanan" | "minuman";
+};
+
+const rupiah = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
+
+function priceLabel(p: Product) {
+    if (p.category === "makanan") {
+        return p.price != null ? rupiah(p.price) : "Harga belum tersedia";
+    }
+
+    if (p.sizes.length === 0) return "Harga belum tersedia";
+
+    return rupiah(p.sizes[0].price);
+}
+
+const pageButton =
+    "inline-flex items-center gap-1 rounded-full border border-black/15 px-5 py-2 text-sm font-semibold";
+
+function PageLink({
+    url,
+    children,
+}: {
+    url: string | null;
+    children: React.ReactNode;
+}) {
+    return url ? (
+        <Link href={url} className={`${pageButton} hover:bg-[#f6c844]/20`}>
+            {children}
+        </Link>
+    ) : (
+        <span className={`${pageButton} opacity-40`}>{children}</span>
     );
+}
 
+export default function AllProduk({ products, kategori }: Props) {
     return (
         <>
             <Head title="Semua Produk - Kiat Coffee" />
+
             <main className="relative min-h-screen overflow-hidden bg-[#fffefa] px-5 py-12 text-[#171717]">
                 <div
                     aria-hidden="true"
-                    className="blob pointer-events-none absolute -top-20 -right-32 h-96 w-96 bg-[#f6c844]/25 blur-3xl"
+                    className="pointer-events-none absolute -top-20 -right-32 h-96 w-96 rounded-full bg-[#f6c844]/25 blur-3xl"
                 />
+
                 <div className="relative mx-auto max-w-6xl">
                     <Link
                         href="/"
-                        className="text-sm font-semibold text-gray-600"
+                        className="inline-flex items-center gap-2 rounded-full bg-[#171717] px-5 py-3 text-sm font-semibold text-white"
                     >
-                        Kembali ke beranda
+                        <ArrowLeft size={16} /> Kembali
                     </Link>
-                    <h1 className="mt-6 text-4xl font-extrabold">
+
+                    <h1 className="mt-8 text-4xl font-extrabold">
                         Semua Produk
                     </h1>
 
-                    <div className="mt-6 flex gap-2">
-                        {['semua', 'makanan', 'minuman'].map((f) => (
-                            <button
+                    <div className="mt-6 flex flex-wrap gap-2">
+                        {(["semua", "makanan", "minuman"] as const).map((f) => (
+                            <Link
                                 key={f}
-                                onClick={() => setFilter(f)}
-                                aria-pressed={filter === f}
-                                className={`rounded-full px-5 py-2 text-sm font-semibold capitalize ${filter === f ? 'bg-[#171717] text-white' : 'bg-[#f5f1e7]'}`}
+                                href={
+                                    f === "semua"
+                                        ? "/produk"
+                                        : `/produk?kategori=${f}`
+                                }
+                                preserveScroll
+                                aria-current={
+                                    kategori === f ? "page" : undefined
+                                }
+                                className={`rounded-full px-5 py-2 text-sm font-semibold capitalize ${kategori === f ? "bg-[#171717] text-white" : "bg-[#f5f1e7]"}`}
                             >
                                 {f}
-                            </button>
-                        ))}
-                    </div>
-
-                    {list.length === 0 && (
-                        <p className="mt-10 text-gray-600">
-                            Belum ada produk di kategori ini.
-                        </p>
-                    )}
-
-                    <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {list.map((p) => (
-                            <Link
-                                key={p.id}
-                                href={`/produk/${p.slug}`}
-                                className="overflow-hidden rounded-3xl bg-white shadow-sm transition hover:shadow-xl"
-                            >
-                                {p.image_url ? (
-                                    <img
-                                        src={p.image_url}
-                                        alt={p.name}
-                                        loading="lazy"
-                                        className="h-56 w-full object-cover"
-                                    />
-                                ) : (
-                                    <div className="flex h-56 items-center justify-center bg-[#f5f1e7] text-sm text-gray-500">
-                                        Belum ada foto
-                                    </div>
-                                )}
-                                <div className="p-5">
-                                    <h2 className="text-lg font-bold">
-                                        {p.name}
-                                    </h2>
-                                    <p className="mt-2 text-sm font-semibold text-[#946c0a]">
-                                        {label(p)}
-                                    </p>
-                                </div>
                             </Link>
                         ))}
                     </div>
+
+                    {products.data.length === 0 ? (
+                        <div className="mt-12 flex flex-col items-center py-12 text-center">
+                            <Coffee size={48} className="text-[#946c0a]" />
+                            <p className="mt-4 text-lg font-extrabold">
+                                Produk belum ready
+                            </p>
+                            <p className="mt-2 text-sm text-gray-600">
+                                Menu kami sedang disiapkan. Cek lagi nanti, ya!
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            {products.data.map((p) => (
+                                <article
+                                    key={p.id}
+                                    className="overflow-hidden rounded-3xl bg-white shadow-sm"
+                                >
+                                    {p.image_url ? (
+                                        <img
+                                            src={p.image_url}
+                                            alt={p.name}
+                                            loading="lazy"
+                                            className="h-56 w-full object-cover"
+                                        />
+                                    ) : (
+                                        <div className="flex h-56 items-center justify-center bg-[#f5f1e7]">
+                                            <Coffee
+                                                size={40}
+                                                className="text-[#946c0a]"
+                                            />
+                                        </div>
+                                    )}
+                                    <div className="p-5">
+                                        <h2 className="text-lg font-bold">
+                                            {p.name}
+                                        </h2>
+                                        {p.description && (
+                                            <p className="mt-2 text-sm leading-6 text-gray-600">
+                                                {p.description}
+                                            </p>
+                                        )}
+                                        {p.category === "minuman" &&
+                                        p.sizes.length > 0 ? (
+                                            <ul className="mt-4 space-y-1 text-sm">
+                                                {p.sizes.map((size) => (
+                                                    <li
+                                                        key={size.size}
+                                                        className="flex justify-between"
+                                                    >
+                                                        <span className="capitalize">
+                                                            {size.size}
+                                                        </span>
+                                                        <span className="font-semibold text-[#946c0a]">
+                                                            {rupiah(size.price)}
+                                                        </span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        ) : (
+                                            <p className="mt-4 text-sm font-semibold text-[#946c0a]">
+                                                {priceLabel(p)}
+                                            </p>
+                                        )}
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                    )}
+
+                    {products.last_page > 1 && (
+                        <nav
+                            aria-label="Halaman"
+                            className="mt-10 flex items-center justify-center gap-4"
+                        >
+                            <PageLink url={products.prev_page_url}>
+                                <ChevronLeft size={16} /> Sebelumnya
+                            </PageLink>
+                            <span className="text-sm text-gray-600">
+                                {products.current_page} / {products.last_page}
+                            </span>
+                            <PageLink url={products.next_page_url}>
+                                Berikutnya <ChevronRight size={16} />
+                            </PageLink>
+                        </nav>
+                    )}
                 </div>
             </main>
         </>
