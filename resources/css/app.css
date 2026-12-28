@@ -155,3 +155,50 @@
         animation: none;
     }
 }
+/* Halaman auth Kiat: login, register, lupa password, dll */
+.auth-kiat {
+    color-scheme: light;
+    --color-background: #ffffff;
+    --color-foreground: #171717;
+    --color-muted-foreground: #4b5563;
+    --color-primary: #171717;
+    --color-primary-foreground: #ffffff;
+    --color-border: #e5e2d9;
+    --color-input: #e5e2d9;
+    --color-ring: #946c0a;
+}
+
+.auth-kiat input:not([type='checkbox']):not([type='hidden']):not([data-input-otp]) {
+    height: 2.875rem;
+    width: 100%;
+    border: 1px solid rgb(0 0 0 / 0.1);
+    border-radius: 1rem;
+    background: #ffffff;
+    padding-left: 1rem;
+    font-size: 0.875rem;
+    color: #171717;
+}
+
+.auth-kiat input:not([type='checkbox']):focus-visible {
+    border-color: #946c0a;
+    outline: none;
+    box-shadow: 0 0 0 4px rgb(246 200 68 / 0.3);
+}
+
+.auth-kiat button[type='submit'] {
+    min-height: 2.75rem;
+    width: 100%;
+    border-radius: 9999px;
+    background: #171717;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.auth-kiat .auth-card label {
+    font-weight: 700;
+}
+
+.auth-kiat .auth-card a {
+    color: #946c0a;
+    font-weight: 600;
+}

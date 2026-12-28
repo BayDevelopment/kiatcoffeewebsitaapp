@@ -2,19 +2,6 @@ import { Link } from "@inertiajs/react";
 import { ArrowLeft, Coffee } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 
-// paksa warna terang dan warna Kiat untuk komponen bawaan (Input, Button, Label)
-const theme = {
-    "--background": "#ffffff",
-    "--foreground": "#171717",
-    "--muted-foreground": "#4b5563",
-    "--primary": "#171717",
-    "--primary-foreground": "#ffffff",
-    "--border": "#e5e2d9",
-    "--input": "#e5e2d9",
-    "--ring": "#946c0a",
-    colorScheme: "light",
-} as CSSProperties;
-
 const lines: CSSProperties = {
     backgroundImage:
         "linear-gradient(rgba(148,108,10,0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(148,108,10,0.09) 1px, transparent 1px)",
@@ -33,10 +20,7 @@ export default function AuthLayout({
     children,
 }: Props) {
     return (
-        <main
-            style={theme}
-            className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f7f5ee] px-5 py-12 text-[#171717]"
-        >
+        <main className="auth-kiat relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f7f5ee] px-5 py-12 text-[#171717]">
             <div
                 aria-hidden="true"
                 style={lines}
@@ -59,7 +43,7 @@ export default function AuthLayout({
                     <ArrowLeft size={16} /> Kembali ke beranda
                 </Link>
 
-                <div className="rounded-3xl bg-white p-8 shadow-xl">
+                <div className="auth-card rounded-3xl bg-white p-8 shadow-xl">
                     <div className="mb-8 text-center">
                         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f6c844]">
                             <Coffee size={30} />
