@@ -202,3 +202,27 @@
     color: #946c0a;
     font-weight: 600;
 }
+/* Fade-in saat halaman pertama dibuka */
+body {
+    animation: fade-in 0.4s ease-out;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+/* Fade saat pindah halaman (Inertia) */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body,
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none;
+    }
+}
