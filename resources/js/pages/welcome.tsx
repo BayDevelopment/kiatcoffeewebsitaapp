@@ -196,9 +196,15 @@ export default function Welcome({
                             </p>
 
                             {menuItems.length === 0 ? (
-                                <p className="mt-12 text-center text-gray-500">
-                                    Menu segera hadir.
-                                </p>
+                                <div className="mt-12 rounded-3xl border border-dashed border-black/15 bg-white px-6 py-12 text-center">
+                                    <p className="text-lg font-extrabold">
+                                        Produk belum ready
+                                    </p>
+                                    <p className="mt-2 text-sm text-gray-600">
+                                        Menu andalan kami sedang disiapkan. Cek
+                                        lagi nanti, ya!
+                                    </p>
+                                </div>
                             ) : (
                                 <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
                                     {menuItems.map((item) => (

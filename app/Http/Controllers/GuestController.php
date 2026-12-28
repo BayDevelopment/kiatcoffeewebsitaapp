@@ -44,13 +44,13 @@ class GuestController extends Controller
                 'id' => $p->id,
                 'name' => $p->name,
                 'desc' => $p->description,
-                'image' => $this->imageUrl($p->image),
+                'image' => $p->image_url,
                 'price' => $p->category === 'minuman'
                     ? $p->sizes->min('price')
                     : $p->price,
                 'startsFrom' => $p->category === 'minuman' && $p->sizes->count() > 1,
-                'isBestSeller' => (bool) $p->is_best_seller,
-                'isNew' => (bool) $p->is_new,
+                'isBestSeller' => $p->is_best_seller,
+                'isNew' => $p->is_new,
             ]);
     }
 
@@ -69,6 +69,6 @@ class GuestController extends Controller
             return $path;
         }
 
-        return Storage::url($path);
+        return Storage::disk('public')->url($path);
     }
 }
