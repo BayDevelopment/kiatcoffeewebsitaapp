@@ -25,14 +25,18 @@ class ProductController extends Controller
     {
         $this->save($request, new Product);
 
-        return back()->with('success', 'Produk ditambahkan.');
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Produk berhasil ditambahkan.']);
+
+        return back();
     }
 
     public function update(Request $request, Product $product): RedirectResponse
     {
         $this->save($request, $product);
 
-        return back()->with('success', 'Produk diperbarui.');
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Produk berhasil diperbarui.']);
+
+        return back();
     }
 
     public function destroy(Product $product): RedirectResponse
@@ -42,7 +46,9 @@ class ProductController extends Controller
         }
         $product->delete();
 
-        return back()->with('success', 'Produk dihapus.');
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Produk berhasil dihapus.']);
+
+        return back();
     }
 
     private function save(Request $request, Product $product): void
@@ -54,13 +60,17 @@ class ProductController extends Controller
             'is_available' => ['boolean'],
             'is_best_seller' => ['boolean'],
             'is_new' => ['boolean'],
-            'image' => ['nullable', 'image', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:png', 'max:1024'],
             // makanan: satu harga
             'price' => ['exclude_unless:category,makanan', 'required', 'integer', 'min:0'],
             // minuman: harga per size
             'sizes' => ['exclude_unless:category,minuman', 'required', 'array', 'min:1'],
             'sizes.*.size' => ['exclude_unless:category,minuman', 'required', 'distinct', 'in:small,medium,large'],
             'sizes.*.price' => ['exclude_unless:category,minuman', 'required', 'integer', 'min:0'],
+        ], [
+            'image.mimes' => 'Foto harus berformat PNG.',
+            'image.max' => 'Ukuran foto maksimal 1 MB.',
+            'sizes.required' => 'Isi minimal satu harga ukuran.',
         ]);
 
         $sizes = $data['sizes'] ?? [];
@@ -74,10 +84,9 @@ class ProductController extends Controller
             $data['slug'] = Str::slug($data['name']) . '-' . Str::lower(Str::random(4));
         }
 
+        $oldImage = $product->image;
+
         if ($request->hasFile('image')) {
-            if ($product->image) {
-                Storage::disk('public')->delete($product->image);
-            }
             $data['image'] = $request->file('image')->store('products', 'public');
         }
 
@@ -86,5 +95,10 @@ class ProductController extends Controller
             $product->sizes()->delete();
             $product->sizes()->createMany($sizes);
         });
+
+        // foto lama dihapus setelah data baru berhasil tersimpan
+        if (isset($data['image']) && $oldImage) {
+            Storage::disk('public')->delete($oldImage);
+        }
     }
 }

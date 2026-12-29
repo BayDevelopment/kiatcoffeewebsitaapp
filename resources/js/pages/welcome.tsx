@@ -7,6 +7,7 @@ import {
     Mail,
     MapPin,
     Phone,
+    UtensilsCrossed,
 } from "lucide-react";
 import {
     AboutSkeleton,
@@ -24,6 +25,7 @@ type Photo = { id: number; image_url: string; alt: string | null };
 type MenuItem = {
     id: number;
     name: string;
+    category: "makanan" | "minuman";
     desc: string | null;
     image: string | null;
     price: number | null;
@@ -75,7 +77,50 @@ const defaultMoments = toPhotos(
     "Momen di Kiat Coffee",
 );
 
-const fallbackMenuImage = img("1461023058943-07fcbe16d735");
+// blob yang sama untuk semua section; flip menukar sisi kiri dan kanan
+function SectionBlobs({ flip = false }: { flip?: boolean }) {
+    return (
+        <>
+            <Blob
+                className={`top-16 h-96 w-96 bg-[#f6c844]/20 ${flip ? "-right-40" : "-left-40"}`}
+            />
+            <Blob
+                className={`bottom-10 h-80 w-80 bg-[#f6c844]/15 ${flip ? "-left-32" : "-right-32"}`}
+            />
+        </>
+    );
+}
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+    return (
+        <span className="mb-4 inline-block rounded-full bg-[#f6c844]/25 px-4 py-1.5 text-xs font-bold tracking-widest text-[#946c0a] uppercase">
+            {children}
+        </span>
+    );
+}
+
+function MenuImage({ item }: { item: MenuItem }) {
+    if (item.image) {
+        return (
+            <img
+                src={item.image}
+                alt={item.name}
+                loading="lazy"
+                className="h-60 w-full object-cover"
+            />
+        );
+    }
+
+    const Icon = item.category === "makanan" ? UtensilsCrossed : Coffee;
+
+    return (
+        <div className="flex h-60 w-full items-center justify-center bg-gradient-to-br from-[#fbe7a8] to-[#fdf6e0]">
+            <span className="flex size-24 items-center justify-center rounded-full bg-white text-[#946c0a] shadow-sm">
+                <Icon size={40} aria-hidden="true" />
+            </span>
+        </div>
+    );
+}
 
 export default function Welcome({
     menuItems = [],
@@ -153,9 +198,9 @@ export default function Welcome({
                     {/* About */}
                     <section
                         id="about"
-                        className="relative overflow-hidden py-24 lg:py-32"
+                        className="relative isolate overflow-hidden py-24"
                     >
-                        <Blob className="top-1/3 -left-40 h-80 w-80 bg-[#f6c844]/20" />
+                        <SectionBlobs />
                         <div
                             className={`${wrap} grid items-center gap-16 lg:grid-cols-2`}
                         >
@@ -177,6 +222,7 @@ export default function Welcome({
                                 </Deferred>
                             </div>
                             <div>
+                                <Eyebrow>Tentang kami</Eyebrow>
                                 <h2 className={title}>
                                     A Little Coffee, A Lot Of Stories.
                                 </h2>
@@ -198,10 +244,11 @@ export default function Welcome({
                     {/* Menu */}
                     <section
                         id="menu"
-                        className="relative overflow-hidden bg-[#f7f5ee] py-24"
+                        className="relative isolate overflow-hidden py-24"
                     >
-                        <Blob className="top-20 -right-40 h-96 w-96 bg-[#f6c844]/25" />
+                        <SectionBlobs flip />
                         <div className={wrap}>
+                            <Eyebrow>Menu</Eyebrow>
                             <h2 className={title}>Our Special Menu</h2>
                             <p className="mt-4 text-gray-600">
                                 Minuman dan makanan untuk menemani setiap momen
@@ -232,17 +279,11 @@ export default function Welcome({
                                             {menuItems.map((item) => (
                                                 <article
                                                     key={item.id}
-                                                    className="overflow-hidden rounded-3xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+                                                    className="overflow-hidden rounded-3xl border border-black/5 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
                                                 >
                                                     <div className="relative">
-                                                        <img
-                                                            src={
-                                                                item.image ??
-                                                                fallbackMenuImage
-                                                            }
-                                                            alt={item.name}
-                                                            loading="lazy"
-                                                            className="h-60 w-full object-cover"
+                                                        <MenuImage
+                                                            item={item}
                                                         />
                                                         <div className="absolute top-4 left-4 flex gap-2">
                                                             {item.isBestSeller && (
@@ -296,11 +337,11 @@ export default function Welcome({
                     {/* Gallery */}
                     <section
                         id="gallery"
-                        className="relative overflow-hidden py-24"
+                        className="relative isolate overflow-hidden py-24"
                     >
-                        <Blob className="top-10 -left-32 h-80 w-80 bg-[#f6c844]/20" />
-                        <Blob className="-right-32 bottom-0 h-96 w-96 bg-[#f6c844]/15" />
-                        <div className={wrap}>
+                        <SectionBlobs />
+                        <div className={`${wrap} text-center`}>
+                            <Eyebrow>Galeri</Eyebrow>
                             <h2 className={`${title} text-center`}>
                                 Moments At Kiat
                             </h2>
@@ -318,22 +359,22 @@ export default function Welcome({
                     {/* Contact */}
                     <section
                         id="contact"
-                        className="relative overflow-hidden bg-[#171717] py-28 text-white"
+                        className="relative isolate overflow-hidden py-24"
                     >
-                        <Blob className="-top-40 -right-32 h-[500px] w-[500px] bg-[#f6c844]/20" />
-                        <Blob className="-bottom-40 -left-40 h-[400px] w-[400px] bg-[#f6c844]/10" />
+                        <SectionBlobs flip />
                         <div
                             className={`${wrap} grid items-center gap-12 lg:grid-cols-2`}
                         >
                             <div>
+                                <Eyebrow>Kunjungi kami</Eyebrow>
                                 <h2 className={title}>
                                     Good Coffee, Great Company.
                                 </h2>
-                                <p className="mt-6 leading-8 text-gray-300">
+                                <p className="mt-6 leading-8 text-gray-600">
                                     Kami tunggu kedatanganmu di Kiat Coffee!
                                 </p>
                                 {location && (
-                                    <ul className="mt-8 space-y-4 text-sm text-gray-300">
+                                    <ul className="mt-8 space-y-4 rounded-3xl border border-black/5 bg-white/80 p-6 text-sm text-gray-600 shadow-sm">
                                         <li className="flex items-center gap-3">
                                             <MapPin size={16} />{" "}
                                             {location.address}
@@ -374,7 +415,7 @@ export default function Welcome({
                                     href="https://www.google.com/maps/search/?api=1&query=Kiat+Coffee+Cilegon"
                                     target="_blank"
                                     rel="noreferrer"
-                                    className={`${button} mt-9 bg-[#f6c844] text-black`}
+                                    className={`${button} mt-9 bg-[#171717] text-white`}
                                 >
                                     Find Our Location <ArrowUpRight size={16} />
                                 </a>
@@ -386,7 +427,7 @@ export default function Welcome({
                                     loading="lazy"
                                     allowFullScreen
                                     referrerPolicy="no-referrer-when-downgrade"
-                                    className="h-96 w-full rounded-3xl border-0"
+                                    className="h-96 w-full rounded-3xl border-8 border-white shadow-xl"
                                 />
                             )}
                         </div>

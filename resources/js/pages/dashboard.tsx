@@ -1,4 +1,15 @@
-import { Head, Link } from "@inertiajs/react";
+import { Head, usePage } from "@inertiajs/react";
+import {
+    BadgeCheck,
+    ChartColumn,
+    Coffee,
+    Package,
+    Star,
+    UserRound,
+    Users,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { useState } from "react";
 import {
     Bar,
     BarChart,
@@ -10,6 +21,12 @@ import {
 } from "recharts";
 import LastOrderCard, { type LastOrder } from "@/components/last-order";
 import RecentOrders, { type RecentOrder } from "@/components/recent-orders";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+} from "@/components/ui/dialog";
 import { dashboard } from "@/routes";
 
 type Product = {
@@ -37,17 +54,85 @@ type Props = {
     storePhone: string | null;
 };
 
-const rupiah = (value: Product["price"]) =>
-    value === null
-        ? "Harga belum diisi"
-        : new Intl.NumberFormat("id-ID", {
-              style: "currency",
-              currency: "IDR",
-              maximumFractionDigits: 0,
-          }).format(Number(value));
+const priceText = (p: Product) => {
+    if (p.price === null) {
+        return p.category === "minuman"
+            ? "Harga per ukuran"
+            : "Harga belum diisi";
+    }
+
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0,
+    }).format(Number(p.price));
+};
 
 const panel =
     "rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar-border";
+const iconBadge =
+    "flex size-10 shrink-0 items-center justify-center rounded-full bg-[#f6c844]/25 text-[#946c0a] dark:text-[#f6c844]";
+
+function SectionTitle({
+    icon: Icon,
+    children,
+}: {
+    icon: LucideIcon;
+    children: React.ReactNode;
+}) {
+    return (
+        <div className="mb-4 flex items-center gap-3">
+            <span className={iconBadge}>
+                <Icon className="size-5" />
+            </span>
+            <h2 className="font-bold">{children}</h2>
+        </div>
+    );
+}
+
+function EmptyState({
+    icon: Icon,
+    title,
+    description,
+}: {
+    icon: LucideIcon;
+    title: string;
+    description: string;
+}) {
+    return (
+        <div className="flex flex-col items-center justify-center py-10 text-center">
+            <span className="flex size-16 items-center justify-center rounded-full bg-[#f6c844]/20 text-[#946c0a] dark:text-[#f6c844]">
+                <Icon className="size-7" />
+            </span>
+            <p className="mt-4 font-bold">{title}</p>
+            <p className="mt-1 max-w-xs text-sm text-muted-foreground">
+                {description}
+            </p>
+        </div>
+    );
+}
+
+function ProductImage({
+    product,
+    className,
+}: {
+    product: Product;
+    className: string;
+}) {
+    return product.image ? (
+        <img
+            src={product.image}
+            alt=""
+            className={`${className} object-cover`}
+        />
+    ) : (
+        <div
+            className={`${className} flex items-center justify-center bg-muted text-muted-foreground`}
+        >
+            <Coffee className="size-6" />
+        </div>
+    );
+}
 
 export default function Dashboard({
     isStaff,
@@ -59,12 +144,15 @@ export default function Dashboard({
     lastOrder,
     storePhone,
 }: Props) {
-    const cards = stats
+    const { auth } = usePage<{ auth: { user: { name: string } } }>().props;
+    const [selected, setSelected] = useState<Product | null>(null);
+
+    const cards: [string, number, LucideIcon][] = stats
         ? [
-              ["Total produk", stats.products],
-              ["Produk tersedia", stats.available],
-              ["Best seller", stats.bestSeller],
-              ["Customer", stats.customers],
+              ["Total produk", stats.products, Package],
+              ["Produk tersedia", stats.available, BadgeCheck],
+              ["Best seller", stats.bestSeller, Star],
+              ["Customer", stats.customers, Users],
           ]
         : [];
 
@@ -72,19 +160,43 @@ export default function Dashboard({
         <>
             <Head title="Dashboard" />
             <div className="flex flex-1 flex-col gap-4 p-4">
-                <h1 className="text-xl font-semibold">
-                    {isStaff ? "Ringkasan toko" : "Menu favorit di Kiat Coffee"}
-                </h1>
+                <header className="relative overflow-hidden rounded-3xl border border-[#f6c844]/40 bg-gradient-to-br from-[#fbe7a8] via-[#fdf4d6] to-white p-6 text-[#171717] dark:border-[#f6c844]/20 dark:from-[#f6c844]/20 dark:via-neutral-900 dark:to-neutral-900 dark:text-white">
+                    <div
+                        aria-hidden="true"
+                        className="blob pointer-events-none absolute -top-16 -right-10 size-52 bg-[#f6c844]/40 blur-2xl dark:bg-[#f6c844]/20"
+                    />
+                    <div className="relative">
+                        <p className="text-sm font-semibold text-[#946c0a] dark:text-[#f6c844]">
+                            Halo, {auth.user.name}
+                        </p>
+                        <h1 className="mt-1 text-2xl font-extrabold">
+                            {isStaff
+                                ? "Ringkasan toko"
+                                : "Menu favorit di Kiat Coffee"}
+                        </h1>
+                        <p className="mt-1 text-sm text-neutral-600 dark:text-white/70">
+                            {isStaff
+                                ? "Pantau produk, customer, dan pesanan terbaru."
+                                : "Pilih kopi andalanmu hari ini."}
+                        </p>
+                    </div>
+                </header>
 
                 {stats && (
                     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                        {cards.map(([label, value]) => (
-                            <div key={label} className={panel}>
+                        {cards.map(([label, value, Icon]) => (
+                            <div
+                                key={label}
+                                className={`${panel} transition hover:-translate-y-0.5`}
+                            >
+                                <span className={iconBadge}>
+                                    <Icon className="size-5" />
+                                </span>
+                                <p className="mt-4 text-3xl font-extrabold tabular-nums">
+                                    {value}
+                                </p>
                                 <p className="text-sm text-muted-foreground">
                                     {label}
-                                </p>
-                                <p className="mt-1 text-3xl font-bold tabular-nums">
-                                    {value}
                                 </p>
                             </div>
                         ))}
@@ -94,13 +206,15 @@ export default function Dashboard({
                 {stats && (
                     <div className="grid gap-4 lg:grid-cols-2">
                         <section className={panel}>
-                            <h2 className="mb-4 font-semibold">
+                            <SectionTitle icon={ChartColumn}>
                                 Produk per kategori
-                            </h2>
+                            </SectionTitle>
                             {categories.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">
-                                    Belum ada produk.
-                                </p>
+                                <EmptyState
+                                    icon={ChartColumn}
+                                    title="Belum ada data"
+                                    description="Grafik muncul setelah produk ditambahkan."
+                                />
                             ) : (
                                 <ResponsiveContainer width="100%" height={260}>
                                     <BarChart data={categories}>
@@ -118,12 +232,19 @@ export default function Dashboard({
                                         />
                                         <Tooltip
                                             cursor={{ fillOpacity: 0.1 }}
+                                            contentStyle={{
+                                                background: "var(--popover)",
+                                                color: "var(--popover-foreground)",
+                                                borderColor: "var(--border)",
+                                                borderRadius: 12,
+                                            }}
                                         />
                                         <Bar
                                             dataKey="total"
                                             name="Jumlah produk"
                                             fill="#946c0a"
-                                            radius={[6, 6, 0, 0]}
+                                            radius={[10, 10, 0, 0]}
+                                            maxBarSize={72}
                                         />
                                     </BarChart>
                                 </ResponsiveContainer>
@@ -131,31 +252,37 @@ export default function Dashboard({
                         </section>
 
                         <section className={panel}>
-                            <h2 className="mb-4 font-semibold">
+                            <SectionTitle icon={Users}>
                                 Customer terbaru
-                            </h2>
-                            {latestCustomers.length === 0 && (
-                                <p className="text-sm text-muted-foreground">
-                                    Belum ada customer.
-                                </p>
+                            </SectionTitle>
+                            {latestCustomers.length === 0 ? (
+                                <EmptyState
+                                    icon={UserRound}
+                                    title="Belum ada customer"
+                                    description="Customer yang baru mendaftar akan tampil di sini."
+                                />
+                            ) : (
+                                <ul className="divide-y">
+                                    {latestCustomers.map((u) => (
+                                        <li
+                                            key={u.id}
+                                            className="flex items-center gap-3 py-2 text-sm"
+                                        >
+                                            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted font-bold uppercase">
+                                                {u.name.charAt(0)}
+                                            </span>
+                                            <span className="min-w-0 flex-1 truncate">
+                                                {u.name}
+                                            </span>
+                                            <span className="shrink-0 text-muted-foreground">
+                                                {new Date(
+                                                    u.created_at,
+                                                ).toLocaleDateString("id-ID")}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
                             )}
-                            <ul className="divide-y">
-                                {latestCustomers.map((u) => (
-                                    <li
-                                        key={u.id}
-                                        className="flex justify-between gap-3 py-2 text-sm"
-                                    >
-                                        <span className="truncate">
-                                            {u.name}
-                                        </span>
-                                        <span className="shrink-0 text-muted-foreground">
-                                            {new Date(
-                                                u.created_at,
-                                            ).toLocaleDateString("id-ID")}
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
                         </section>
                     </div>
                 )}
@@ -167,44 +294,62 @@ export default function Dashboard({
                 )}
 
                 <section className={panel}>
-                    <h2 className="mb-4 font-semibold">Best seller</h2>
-                    {bestSellers.length === 0 && (
-                        <p className="text-sm text-muted-foreground">
-                            Belum ada produk yang ditandai best seller.
-                        </p>
-                    )}
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                        {bestSellers.map((p) => (
-                            <Link
-                                key={p.id}
-                                href={`/produk/${p.slug}`}
-                                className="flex items-center gap-3 rounded-lg border p-3 hover:bg-muted"
-                            >
-                                {p.image ? (
-                                    <img
-                                        src={p.image}
-                                        alt=""
-                                        className="size-16 rounded-md object-cover"
+                    <SectionTitle icon={Star}>Best seller</SectionTitle>
+                    {bestSellers.length === 0 ? (
+                        <EmptyState
+                            icon={Coffee}
+                            title="Belum ada best seller"
+                            description="Produk yang ditandai best seller akan tampil di sini."
+                        />
+                    ) : (
+                        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                            {bestSellers.map((p) => (
+                                <button
+                                    key={p.id}
+                                    type="button"
+                                    onClick={() => setSelected(p)}
+                                    className="flex cursor-pointer items-center gap-3 rounded-2xl border p-3 text-left transition hover:-translate-y-0.5 hover:bg-muted hover:shadow-md"
+                                >
+                                    <ProductImage
+                                        product={p}
+                                        className="size-16 shrink-0 rounded-xl"
                                     />
-                                ) : (
-                                    <div className="size-16 rounded-md bg-muted" />
-                                )}
-                                <div className="min-w-0">
-                                    <p className="truncate font-medium">
-                                        {p.name}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground capitalize">
-                                        {p.category}
-                                    </p>
-                                    <p className="text-sm font-semibold">
-                                        {rupiah(p.price)}
-                                    </p>
-                                </div>
-                            </Link>
-                        ))}
-                    </div>
+                                    <div className="min-w-0">
+                                        <p className="truncate font-semibold">
+                                            {p.name}
+                                        </p>
+                                        <p className="text-sm text-muted-foreground capitalize">
+                                            {p.category}
+                                        </p>
+                                        <p className="text-sm font-bold text-[#946c0a] dark:text-[#f6c844]">
+                                            {priceText(p)}
+                                        </p>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </section>
             </div>
+
+            <Dialog
+                open={selected !== null}
+                onOpenChange={(open) => !open && setSelected(null)}
+            >
+                {selected && (
+                    <DialogContent>
+                        <ProductImage
+                            product={selected}
+                            className="mt-6 h-64 w-full rounded-2xl"
+                        />
+                        <DialogTitle>{selected.name}</DialogTitle>
+                        <DialogDescription className="capitalize">
+                            {selected.category}
+                        </DialogDescription>
+                        <p className="font-bold">{priceText(selected)}</p>
+                    </DialogContent>
+                )}
+            </Dialog>
         </>
     );
 }

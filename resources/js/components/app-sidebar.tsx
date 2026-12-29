@@ -14,7 +14,6 @@ import {
     Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import AppLogo from "@/components/app-logo";
 import { NavUser } from "@/components/nav-user";
 import {
     Sidebar,
@@ -118,7 +117,19 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
                             <Link href={dashboard()} prefetch>
-                                <AppLogo />
+                                <img
+                                    src="/logo-navbar-v2.png"
+                                    alt="Kiat Coffee"
+                                    className="size-8 shrink-0 object-contain"
+                                />
+                                <div className="grid flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
+                                    <span className="truncate text-sm font-extrabold">
+                                        KIAT COFFEE
+                                    </span>
+                                    <span className="truncate text-[10px] font-semibold tracking-wider text-[#946c0a] dark:text-[#f6c844]">
+                                        MANAGEMENT PANEL
+                                    </span>
+                                </div>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
