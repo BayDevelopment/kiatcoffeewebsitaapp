@@ -13,6 +13,7 @@ return new class extends Migration
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
             $table->enum('size', ['small', 'medium', 'large']); // khusus minuman
             $table->unsignedInteger('price');
+            $table->unsignedInteger('cost')->nullable(); // modal per ukuran
             $table->timestamps();
             $table->unique(['product_id', 'size']);
         });

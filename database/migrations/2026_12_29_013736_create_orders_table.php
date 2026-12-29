@@ -14,7 +14,7 @@ return new class extends Migration
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete(); // customer
             $table->string('customer_name');
             $table->string('phone', 20)->nullable();
-            $table->enum('order_type', ['dine_in', 'delivery'])->default('dine_in');
+            $table->enum('order_type', ['dine_in', 'takeaway', 'delivery'])->default('dine_in');
             $table->text('address')->nullable(); // diisi kalau delivery
             $table->foreignId('cashier_id')->nullable()->constrained('users')->nullOnDelete();
             $table->enum('status', ['pending', 'paid', 'completed', 'cancelled'])->default('pending');

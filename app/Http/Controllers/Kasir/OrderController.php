@@ -34,7 +34,11 @@ class OrderController extends Controller
     // pembeli langsung di kasir: buat pesanan sekaligus bayar
     public function store(Request $request, OrderService $service): RedirectResponse
     {
-        $data = $request->validate(array_merge(OrderService::RULES, $this->paymentRules()));
+        $data = $request->validate(array_merge(OrderService::RULES, $this->paymentRules(), [
+            'order_type' => ['required', 'in:dine_in,takeaway,delivery'],
+            'phone' => ['nullable', 'required_if:order_type,delivery', 'string', 'max:20'],
+            'address' => ['nullable', 'required_if:order_type,delivery', 'string', 'max:500'],
+        ]));
 
         DB::transaction(function () use ($data, $request, $service) {
             $order = $service->create($data);

@@ -24,6 +24,8 @@ type Product = {
     price: number | null;
     image_url: string | null;
     sizes: { size: "small" | "medium" | "large"; price: number }[];
+    isBestSeller: boolean;
+    isNew: boolean;
 };
 
 type Paginated = {
@@ -50,6 +52,25 @@ function priceLabel(p: Product) {
     if (p.sizes.length === 0) return "Harga belum tersedia";
 
     return rupiah(p.sizes[0].price);
+}
+
+function ProductBadges({ product }: { product: Product }) {
+    if (!product.isBestSeller && !product.isNew) return null;
+
+    return (
+        <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+            {product.isBestSeller && (
+                <span className="rounded-full bg-[#f6c844] px-3 py-1 text-xs font-bold text-[#171717]">
+                    Best Seller
+                </span>
+            )}
+            {product.isNew && (
+                <span className="rounded-full bg-[#171717] px-3 py-1 text-xs font-bold text-white">
+                    New
+                </span>
+            )}
+        </div>
+    );
 }
 
 function ProductImage({
@@ -213,10 +234,13 @@ export default function AllProduk({ products, kategori, instagram }: Props) {
                                         key={p.id}
                                         className="relative flex flex-col overflow-hidden rounded-3xl border border-black/5 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
                                     >
-                                        <ProductImage
-                                            product={p}
-                                            className="h-56"
-                                        />
+                                        <div className="relative">
+                                            <ProductImage
+                                                product={p}
+                                                className="h-56"
+                                            />
+                                            <ProductBadges product={p} />
+                                        </div>
                                         <div className="flex flex-1 flex-col p-6">
                                             <h2 className="line-clamp-1 text-lg font-extrabold">
                                                 {p.name}
@@ -268,10 +292,13 @@ export default function AllProduk({ products, kategori, instagram }: Props) {
             >
                 {selected && (
                     <DialogContent className="max-h-[90vh] overflow-y-auto bg-white text-[#171717]">
-                        <ProductImage
-                            product={selected}
-                            className="mt-6 h-64 rounded-2xl"
-                        />
+                        <div className="relative mt-6">
+                            <ProductImage
+                                product={selected}
+                                className="h-64 rounded-2xl"
+                            />
+                            <ProductBadges product={selected} />
+                        </div>
                         <DialogTitle className="text-2xl font-extrabold">
                             {selected.name}
                         </DialogTitle>

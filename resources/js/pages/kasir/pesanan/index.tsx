@@ -16,6 +16,7 @@ import {
     ReceiptText,
     Search,
     SearchX,
+    ShoppingBag,
     Wallet,
 } from "lucide-react";
 import { FormEvent, useState } from "react";
@@ -38,7 +39,7 @@ type Order = {
     code: string;
     customer_name: string;
     phone: string | null;
-    order_type: "dine_in" | "delivery";
+    order_type: "dine_in" | "takeaway" | "delivery";
     address: string | null;
     status: Status;
     total: number;
@@ -79,6 +80,12 @@ const statuses = {
     },
 };
 
+const orderTypes = {
+    dine_in: { label: "Makan di sini", icon: Coffee },
+    takeaway: { label: "Bawa pulang", icon: ShoppingBag },
+    delivery: { label: "Diantar", icon: Bike },
+};
+
 function OrderCard({ order }: { order: Order }) {
     const [method, setMethod] = useState<"cash" | "qris">("cash");
     const [paid, setPaid] = useState("");
@@ -88,7 +95,8 @@ function OrderCard({ order }: { order: Order }) {
     const change = Number(paid) - order.total;
     const status = statuses[order.status];
     const delivery = order.order_type === "delivery";
-    const TypeIcon = delivery ? Bike : Coffee;
+    const type = orderTypes[order.order_type];
+    const TypeIcon = type.icon;
     // uang pas dan pecahan umum di atas total
     const quick = [
         ...new Set([
@@ -157,7 +165,7 @@ function OrderCard({ order }: { order: Order }) {
                         {order.code}, {time}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                        {delivery ? "Diantar" : "Makan di sini"}, {count} item
+                        {type.label}, {count} item
                     </p>
                 </div>
             </header>
@@ -183,8 +191,7 @@ function OrderCard({ order }: { order: Order }) {
                     <DialogHeader>
                         <DialogTitle>{order.customer_name}</DialogTitle>
                         <DialogDescription>
-                            {order.code}, {time},{" "}
-                            {delivery ? "diantar" : "makan di sini"}
+                            {order.code}, {time}, {type.label.toLowerCase()}
                         </DialogDescription>
                     </DialogHeader>
                     {badge}

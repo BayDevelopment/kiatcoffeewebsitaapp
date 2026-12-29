@@ -27,7 +27,7 @@ class OrderController extends Controller
     public function store(Request $request, OrderService $service): RedirectResponse
     {
         $data = $request->validate(array_merge(OrderService::RULES, [
-            'order_type' => ['required', 'in:dine_in,delivery'],
+            'order_type' => ['required', 'in:dine_in,takeaway,delivery'], // tambah takeaway
             'phone' => ['nullable', 'required_if:order_type,delivery', 'string', 'max:20'],
             'address' => ['nullable', 'required_if:order_type,delivery', 'string', 'max:500'],
         ]));

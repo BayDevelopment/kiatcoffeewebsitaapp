@@ -1,5 +1,14 @@
 import { Head, router } from "@inertiajs/react";
-import { Banknote, QrCode, ShoppingCart, User, Wallet } from "lucide-react";
+import {
+    Banknote,
+    Bike,
+    QrCode,
+    ShoppingBag,
+    ShoppingCart,
+    User,
+    Utensils,
+    Wallet,
+} from "lucide-react";
 import { FormEvent, useState } from "react";
 import {
     CartList,
@@ -14,10 +23,15 @@ import { announceOrder, unlockSound } from "@/lib/order-alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
+type OrderType = "dine_in" | "takeaway" | "delivery";
+
 export default function PemesananKasir({ products }: { products: Product[] }) {
     const cart = useCart();
     const [success, setSuccess] = useState<number | null>(null);
     const [name, setName] = useState("");
+    const [orderType, setOrderType] = useState<OrderType>("dine_in");
+    const [phone, setPhone] = useState("");
+    const [address, setAddress] = useState("");
     const [method, setMethod] = useState<"cash" | "qris">("cash");
     const [paid, setPaid] = useState("");
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -25,6 +39,7 @@ export default function PemesananKasir({ products }: { products: Product[] }) {
     const change = Number(paid) - cart.total;
     const short = method === "cash" && change < 0;
     const count = cart.items.reduce((n, i) => n + i.quantity, 0);
+    const delivery = orderType === "delivery";
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -34,7 +49,9 @@ export default function PemesananKasir({ products }: { products: Product[] }) {
             "/kasir/pemesanan",
             {
                 customer_name: name,
-                order_type: "dine_in",
+                order_type: orderType,
+                phone: delivery ? phone : null,
+                address: delivery ? address : null,
                 payment_method: method,
                 paid_amount: method === "cash" ? Number(paid) : null,
                 items: cart.payload,
@@ -48,6 +65,10 @@ export default function PemesananKasir({ products }: { products: Product[] }) {
                     setSuccess(total);
                     cart.clear();
                     setName("");
+                    setOrderType("dine_in");
+                    setPhone("");
+                    setAddress("");
+                    setMethod("cash");
                     setPaid("");
                     setErrors({});
                 },
@@ -82,6 +103,7 @@ export default function PemesananKasir({ products }: { products: Product[] }) {
                         <User className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             required
+                            maxLength={100}
                             className="pl-10"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
@@ -89,6 +111,49 @@ export default function PemesananKasir({ products }: { products: Product[] }) {
                             aria-label="Nama pelanggan"
                         />
                     </div>
+                    <div className="grid grid-cols-3 gap-2">
+                        {(
+                            [
+                                ["dine_in", "Di tempat", Utensils],
+                                ["takeaway", "Bungkus", ShoppingBag],
+                                ["delivery", "Delivery", Bike],
+                            ] as const
+                        ).map(([value, label, Icon]) => (
+                            <Button
+                                key={value}
+                                type="button"
+                                size="sm"
+                                variant={
+                                    orderType === value ? "default" : "outline"
+                                }
+                                aria-pressed={orderType === value}
+                                onClick={() => setOrderType(value)}
+                            >
+                                <Icon /> {label}
+                            </Button>
+                        ))}
+                    </div>
+                    {delivery && (
+                        <>
+                            <Input
+                                type="tel"
+                                required
+                                maxLength={20}
+                                value={phone}
+                                onChange={(e) => setPhone(e.target.value)}
+                                placeholder="No. HP"
+                                aria-label="No. HP"
+                            />
+                            <Input
+                                required
+                                maxLength={500}
+                                value={address}
+                                onChange={(e) => setAddress(e.target.value)}
+                                placeholder="Alamat pengantaran"
+                                aria-label="Alamat pengantaran"
+                            />
+                        </>
+                    )}
                     <CartList items={cart.items} change={cart.change} />
                     <p className="flex items-baseline justify-between border-t border-dashed pt-3">
                         <span className="text-sm text-muted-foreground">
@@ -149,13 +214,13 @@ export default function PemesananKasir({ products }: { products: Product[] }) {
                             </p>
                         </>
                     )}
-                    {Object.values(errors).map((m) => (
+                    {Object.entries(errors).map(([key, message]) => (
                         <p
-                            key={m}
+                            key={key}
                             role="alert"
                             className="text-sm text-red-600"
                         >
-                            {m}
+                            {message}
                         </p>
                     ))}
                     <Button

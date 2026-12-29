@@ -15,6 +15,7 @@ return new class extends Migration
             $table->enum('category', ['makanan', 'minuman']);
             $table->text('description')->nullable();
             $table->unsignedInteger('price')->nullable(); // khusus makanan
+            $table->unsignedInteger('cost')->nullable(); // modal makanan
             $table->string('image')->nullable(); // URL atau path di storage
             $table->boolean('is_available')->default(true);
             $table->boolean('is_best_seller')->default(false);

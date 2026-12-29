@@ -15,6 +15,7 @@ return new class extends Migration
             $table->string('product_name');
             $table->enum('size', ['small', 'medium', 'large'])->nullable();
             $table->unsignedInteger('price');
+            $table->unsignedInteger('cost')->nullable();
             $table->unsignedInteger('quantity');
             $table->unsignedInteger('subtotal');
             $table->timestamps();

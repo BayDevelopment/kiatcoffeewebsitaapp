@@ -24,8 +24,12 @@ class OrderService
     {
         return DB::transaction(function () use ($data) {
             $order = Order::create([
-                'code' => 'KC-'.now()->format('ymd').'-'.Str::upper(Str::random(5)),
+                'code' => 'KC-' . now()->format('ymd') . '-' . Str::upper(Str::random(5)),
                 'customer_name' => $data['customer_name'],
+                'order_type' => $data['order_type'],
+                // no. HP dan alamat hanya disimpan untuk delivery
+                'phone' => $data['order_type'] === 'delivery' ? $data['phone'] : null,
+                'address' => $data['order_type'] === 'delivery' ? $data['address'] : null,
             ]);
 
             $total = 0;

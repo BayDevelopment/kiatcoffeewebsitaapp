@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\SalesReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -14,7 +15,7 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request, SalesReport $salesReport): Response
     {
         // Selain kasir dianggap customer (akses paling kecil)
         $isStaff = $request->user()->hasRole('kasir');
@@ -33,7 +34,7 @@ class DashboardController extends Controller
             ->where('is_available', true)
             ->withMin('sizes', 'price') // harga minuman ada di product_sizes
             ->latest()
-            ->when($isStaff, fn($query) => $query->take(5)) // customer melihat semua
+            ->when($isStaff, fn($query) => $query->take(6)) // customer melihat semua
             ->get()
             ->map(fn(Product $p) => [
                 'id' => $p->id,
@@ -65,6 +66,7 @@ class DashboardController extends Controller
             ] : null,
             'storePhone' => $isStaff ? null : Setting::query()->value('no_toko'),
             // Data internal hanya dikirim ke staff. Customer tidak menerimanya sama sekali.
+            'report' => $isStaff ? $salesReport->build() : null,
             'stats' => $isStaff ? [
                 'products' => Product::count(),
                 'available' => Product::where('is_available', true)->count(),
@@ -78,7 +80,7 @@ class DashboardController extends Controller
                 ->get()
                 : [],
             'latestCustomers' => $isStaff
-                ? User::role('customer')->latest()->take(5)->get(['id', 'name', 'created_at'])
+                ? User::role('customer')->latest()->take(10)->get(['id', 'name', 'created_at'])
                 : [],
             'recentOrders' => $isStaff
                 ? Order::query()

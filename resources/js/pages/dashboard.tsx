@@ -21,6 +21,7 @@ import {
 } from "recharts";
 import LastOrderCard, { type LastOrder } from "@/components/last-order";
 import RecentOrders, { type RecentOrder } from "@/components/recent-orders";
+import SalesReport, { type Report } from "@/components/sales-report";
 import {
     Dialog,
     DialogContent,
@@ -40,6 +41,7 @@ type Product = {
 
 type Props = {
     isStaff: boolean;
+    report: Report | null;
     bestSellers: Product[];
     stats: {
         products: number;
@@ -67,6 +69,25 @@ const priceText = (p: Product) => {
         maximumFractionDigits: 0,
     }).format(Number(p.price));
 };
+
+const initials = (name: string) =>
+    name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((word) => word.charAt(0).toUpperCase())
+        .join("");
+
+const joinDate = (date: string) =>
+    new Date(date).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+    });
+
+// "Baru" = mendaftar dalam 7 hari terakhir
+const isNewCustomer = (date: string) =>
+    Date.now() - new Date(date).getTime() < 7 * 24 * 60 * 60 * 1000;
 
 const panel =
     "rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar-border";
@@ -136,6 +157,7 @@ function ProductImage({
 
 export default function Dashboard({
     isStaff,
+    report,
     bestSellers,
     stats,
     categories,
@@ -203,6 +225,8 @@ export default function Dashboard({
                     </div>
                 )}
 
+                {report && <SalesReport report={report} />}
+
                 {stats && (
                     <div className="grid gap-4 lg:grid-cols-2">
                         <section className={panel}>
@@ -262,23 +286,36 @@ export default function Dashboard({
                                     description="Customer yang baru mendaftar akan tampil di sini."
                                 />
                             ) : (
-                                <ul className="divide-y">
+                                <ul className="max-h-[300px] space-y-1 overflow-y-auto pr-1">
                                     {latestCustomers.map((u) => (
                                         <li
                                             key={u.id}
-                                            className="flex items-center gap-3 py-2 text-sm"
+                                            className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-muted/60"
                                         >
-                                            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted font-bold uppercase">
-                                                {u.name.charAt(0)}
+                                            <span
+                                                aria-hidden="true"
+                                                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#f6c844]/25 text-sm font-bold text-[#946c0a] dark:text-[#f6c844]"
+                                            >
+                                                {initials(u.name)}
                                             </span>
-                                            <span className="min-w-0 flex-1 truncate">
-                                                {u.name}
-                                            </span>
-                                            <span className="shrink-0 text-muted-foreground">
-                                                {new Date(
-                                                    u.created_at,
-                                                ).toLocaleDateString("id-ID")}
-                                            </span>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate text-sm font-semibold">
+                                                    {u.name}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    Bergabung{" "}
+                                                    <time
+                                                        dateTime={u.created_at}
+                                                    >
+                                                        {joinDate(u.created_at)}
+                                                    </time>
+                                                </p>
+                                            </div>
+                                            {isNewCustomer(u.created_at) && (
+                                                <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                                                    Baru
+                                                </span>
+                                            )}
                                         </li>
                                     ))}
                                 </ul>
