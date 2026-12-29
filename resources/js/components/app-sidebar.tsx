@@ -10,6 +10,7 @@ import {
     ReceiptText,
     Settings,
     ShieldCheck,
+    ShoppingCart,
     TicketPercent,
     Users,
 } from "lucide-react";
@@ -27,7 +28,10 @@ import {
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { dashboard } from "@/routes";
+import { create as customerPemesanan } from "@/routes/customer/pemesanan";
 import { index as customerProdukIndex } from "@/routes/customer/produk";
+import { index as kasirOrders } from "@/routes/kasir/orders";
+import { create as kasirPemesanan } from "@/routes/kasir/pemesanan";
 import { index as kasirProdukIndex } from "@/routes/kasir/produk";
 
 type Role = "kasir" | "customer";
@@ -52,13 +56,30 @@ const groups: { label: string; items: Item[] }[] = [
                 roles: customer,
                 href: customerProdukIndex.url(),
             },
+            {
+                title: "Buat pesanan",
+                icon: ShoppingCart,
+                roles: customer,
+                href: customerPemesanan.url(),
+            },
             { title: "Pesanan saya", icon: ReceiptText, roles: customer },
         ],
     },
     {
         label: "Penjualan",
         items: [
-            { title: "Pesanan & kasir", icon: ReceiptText, roles: kasir },
+            {
+                title: "Buat pesanan",
+                icon: ShoppingCart,
+                roles: kasir,
+                href: kasirPemesanan.url(),
+            },
+            {
+                title: "Pesanan & kasir",
+                icon: ReceiptText,
+                roles: kasir,
+                href: kasirOrders.url(),
+            },
             { title: "Laporan penjualan", icon: ChartColumn, roles: kasir },
             { title: "Voucher & promo", icon: TicketPercent, roles: kasir },
         ],

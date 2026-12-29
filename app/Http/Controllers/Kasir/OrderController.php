@@ -4,27 +4,37 @@ namespace App\Http\Controllers\Kasir;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Models\Product;
 use App\Services\OrderService;
+use App\Support\Menu;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class OrderController extends Controller
 {
+    // daftar pesanan
     public function index(): Response
     {
-        return Inertia::render('kasir/orders', [
+        return Inertia::render('kasir/pesanan/index', [
             'orders' => Order::with('items')->latest()->paginate(20),
-            'products' => Product::with('sizes')->where('is_available', true)->get(),
+        ]);
+    }
+
+    // halaman buat pesanan baru
+    public function create(): Response
+    {
+        return Inertia::render('kasir/pemesanan/index', [
+            'products' => Menu::products(),
         ]);
     }
 
     // pembeli langsung di kasir: buat pesanan sekaligus bayar
-    public function store(Request $request, OrderService $service): \Symfony\Component\HttpFoundation\Response
+    public function store(Request $request, OrderService $service): RedirectResponse
     {
-        $data = $request->validate(OrderService::RULES + $this->paymentRules());
+        $data = $request->validate(array_merge(OrderService::RULES, $this->paymentRules()));
 
         DB::transaction(function () use ($data, $request, $service) {
             $order = $service->create($data);
@@ -35,28 +45,44 @@ class OrderController extends Controller
     }
 
     // bayar pesanan yang dibuat customer
-    public function pay(Request $request, Order $order, OrderService $service): \Symfony\Component\HttpFoundation\Response
+    public function pay(Request $request, Order $order, OrderService $service): RedirectResponse
     {
         $data = $request->validate($this->paymentRules());
-        $service->pay($order, $data['payment_method'], $data['paid_amount'] ?? null, $request->user()->id);
+
+        DB::transaction(function () use ($data, $request, $order, $service) {
+            // kunci baris supaya tidak terbayar dua kali
+            $locked = Order::lockForUpdate()->findOrFail($order->id);
+            $this->ensureStatus($locked, 'pending', 'Pesanan ini tidak bisa dibayar.');
+            $service->pay($locked, $data['payment_method'], $data['paid_amount'] ?? null, $request->user()->id);
+        });
 
         return back()->with('success', 'Pembayaran berhasil.');
     }
 
-    public function complete(Order $order): \Symfony\Component\HttpFoundation\Response
+    public function complete(Order $order): RedirectResponse
     {
-        abort_unless($order->status === 'paid', 422, 'Pesanan belum dibayar.');
+        $this->ensureStatus($order, 'paid', 'Pesanan belum dibayar.');
         $order->update(['status' => 'completed']);
 
-        return back();
+        return back()->with('success', 'Pesanan selesai.');
     }
 
-    public function cancel(Order $order): \Symfony\Component\HttpFoundation\Response
+    public function cancel(Order $order): RedirectResponse
     {
-        abort_unless($order->status === 'pending', 422, 'Pesanan tidak bisa dibatalkan.');
-        $order->update(['status' => 'cancelled']);
+        DB::transaction(function () use ($order) {
+            $locked = Order::lockForUpdate()->findOrFail($order->id);
+            $this->ensureStatus($locked, 'pending', 'Pesanan tidak bisa dibatalkan.');
+            $locked->update(['status' => 'cancelled']);
+        });
 
-        return back();
+        return back()->with('success', 'Pesanan dibatalkan.');
+    }
+
+    private function ensureStatus(Order $order, string $status, string $message): void
+    {
+        if ($order->status !== $status) {
+            throw ValidationException::withMessages(['status' => $message]);
+        }
     }
 
     /** @return array<string, array<int, string>> */
