@@ -1,4 +1,4 @@
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import { ArrowLeft, Coffee } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 
@@ -19,6 +19,8 @@ export default function AuthLayout({
     description = "",
     children,
 }: Props) {
+    const { auth } = usePage().props;
+
     return (
         <main className="auth-kiat relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f7f5ee] px-5 py-12 text-[#171717]">
             <div
@@ -36,12 +38,15 @@ export default function AuthLayout({
             />
 
             <div className="relative w-full max-w-md">
-                <Link
-                    href="/"
-                    className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-black"
-                >
-                    <ArrowLeft size={16} /> Kembali ke beranda
-                </Link>
+                {/* hanya untuk tamu */}
+                {!auth.user && (
+                    <Link
+                        href="/"
+                        className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-black"
+                    >
+                        <ArrowLeft size={16} /> Kembali ke beranda
+                    </Link>
+                )}
 
                 <div className="auth-card rounded-3xl bg-white p-8 shadow-xl">
                     <div className="mb-8 text-center">

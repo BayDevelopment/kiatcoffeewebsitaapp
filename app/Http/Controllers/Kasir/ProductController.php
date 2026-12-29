@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Kasir;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -15,26 +16,26 @@ class ProductController extends Controller
 {
     public function index(): Response
     {
-        return Inertia::render('kasir/products', [
+        return Inertia::render('kasir/produk/index', [
             'products' => Product::with('sizes')->latest()->get(),
         ]);
     }
 
-    public function store(Request $request): \Symfony\Component\HttpFoundation\Response
+    public function store(Request $request): RedirectResponse
     {
         $this->save($request, new Product);
 
         return back()->with('success', 'Produk ditambahkan.');
     }
 
-    public function update(Request $request, Product $product): \Symfony\Component\HttpFoundation\Response
+    public function update(Request $request, Product $product): RedirectResponse
     {
         $this->save($request, $product);
 
         return back()->with('success', 'Produk diperbarui.');
     }
 
-    public function destroy(Product $product): \Symfony\Component\HttpFoundation\Response
+    public function destroy(Product $product): RedirectResponse
     {
         if ($product->image) {
             Storage::disk('public')->delete($product->image);
@@ -51,6 +52,8 @@ class ProductController extends Controller
             'category' => ['required', 'in:makanan,minuman'],
             'description' => ['nullable', 'string'],
             'is_available' => ['boolean'],
+            'is_best_seller' => ['boolean'],
+            'is_new' => ['boolean'],
             'image' => ['nullable', 'image', 'max:2048'],
             // makanan: satu harga
             'price' => ['exclude_unless:category,makanan', 'required', 'integer', 'min:0'],
@@ -68,7 +71,7 @@ class ProductController extends Controller
         }
 
         if (! $product->exists) {
-            $data['slug'] = Str::slug($data['name']).'-'.Str::lower(Str::random(4));
+            $data['slug'] = Str::slug($data['name']) . '-' . Str::lower(Str::random(4));
         }
 
         if ($request->hasFile('image')) {

@@ -1,5 +1,12 @@
 import { Head, Link } from "@inertiajs/react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Coffee } from "lucide-react";
+import { useState } from "react";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+} from "@/components/ui/dialog";
 
 type Product = {
     id: number;
@@ -36,6 +43,48 @@ function priceLabel(p: Product) {
     return rupiah(p.sizes[0].price);
 }
 
+function ProductImage({
+    product,
+    className,
+}: {
+    product: Product;
+    className: string;
+}) {
+    return product.image_url ? (
+        <img
+            src={product.image_url}
+            alt={product.name}
+            loading="lazy"
+            className={`${className} w-full object-cover`}
+        />
+    ) : (
+        <div
+            className={`${className} flex items-center justify-center bg-[#f5f1e7]`}
+        >
+            <Coffee size={40} className="text-[#946c0a]" />
+        </div>
+    );
+}
+
+function ProductPrice({ product }: { product: Product }) {
+    return product.category === "minuman" && product.sizes.length > 0 ? (
+        <ul className="mt-4 space-y-1 text-sm">
+            {product.sizes.map((size) => (
+                <li key={size.size} className="flex justify-between">
+                    <span className="capitalize">{size.size}</span>
+                    <span className="font-semibold text-[#946c0a]">
+                        {rupiah(size.price)}
+                    </span>
+                </li>
+            ))}
+        </ul>
+    ) : (
+        <p className="mt-4 text-sm font-semibold text-[#946c0a]">
+            {priceLabel(product)}
+        </p>
+    );
+}
+
 const pageButton =
     "inline-flex items-center gap-1 rounded-full border border-black/15 px-5 py-2 text-sm font-semibold";
 
@@ -56,6 +105,8 @@ function PageLink({
 }
 
 export default function AllProduk({ products, kategori }: Props) {
+    const [selected, setSelected] = useState<Product | null>(null);
+
     return (
         <>
             <Head title="Semua Produk - Kiat Coffee" />
@@ -113,55 +164,29 @@ export default function AllProduk({ products, kategori }: Props) {
                             {products.data.map((p) => (
                                 <article
                                     key={p.id}
-                                    className="overflow-hidden rounded-3xl bg-white shadow-sm"
+                                    className="relative overflow-hidden rounded-3xl bg-white shadow-sm transition hover:shadow-md"
                                 >
-                                    {p.image_url ? (
-                                        <img
-                                            src={p.image_url}
-                                            alt={p.name}
-                                            loading="lazy"
-                                            className="h-56 w-full object-cover"
-                                        />
-                                    ) : (
-                                        <div className="flex h-56 items-center justify-center bg-[#f5f1e7]">
-                                            <Coffee
-                                                size={40}
-                                                className="text-[#946c0a]"
-                                            />
-                                        </div>
-                                    )}
+                                    <ProductImage
+                                        product={p}
+                                        className="h-56"
+                                    />
                                     <div className="p-5">
                                         <h2 className="text-lg font-bold">
                                             {p.name}
                                         </h2>
                                         {p.description && (
-                                            <p className="mt-2 text-sm leading-6 text-gray-600">
+                                            <p className="mt-2 line-clamp-2 text-sm leading-6 text-gray-600">
                                                 {p.description}
                                             </p>
                                         )}
-                                        {p.category === "minuman" &&
-                                        p.sizes.length > 0 ? (
-                                            <ul className="mt-4 space-y-1 text-sm">
-                                                {p.sizes.map((size) => (
-                                                    <li
-                                                        key={size.size}
-                                                        className="flex justify-between"
-                                                    >
-                                                        <span className="capitalize">
-                                                            {size.size}
-                                                        </span>
-                                                        <span className="font-semibold text-[#946c0a]">
-                                                            {rupiah(size.price)}
-                                                        </span>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        ) : (
-                                            <p className="mt-4 text-sm font-semibold text-[#946c0a]">
-                                                {priceLabel(p)}
-                                            </p>
-                                        )}
+                                        <ProductPrice product={p} />
                                     </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelected(p)}
+                                        aria-label={`Lihat detail ${p.name}`}
+                                        className="absolute inset-0 cursor-pointer rounded-3xl focus-visible:ring-2 focus-visible:ring-[#946c0a] focus-visible:ring-inset"
+                                    />
                                 </article>
                             ))}
                         </div>
@@ -185,6 +210,27 @@ export default function AllProduk({ products, kategori }: Props) {
                     )}
                 </div>
             </main>
+
+            <Dialog
+                open={selected !== null}
+                onOpenChange={(open) => !open && setSelected(null)}
+            >
+                {selected && (
+                    <DialogContent className="max-h-[90vh] overflow-y-auto bg-white text-[#171717]">
+                        <ProductImage
+                            product={selected}
+                            className="mt-6 h-64 rounded-2xl"
+                        />
+                        <DialogTitle className="text-2xl font-extrabold">
+                            {selected.name}
+                        </DialogTitle>
+                        <DialogDescription className="leading-6 text-gray-600">
+                            {selected.description ?? "Belum ada deskripsi."}
+                        </DialogDescription>
+                        <ProductPrice product={selected} />
+                    </DialogContent>
+                )}
+            </Dialog>
         </>
     );
 }

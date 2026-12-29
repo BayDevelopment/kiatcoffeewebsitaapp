@@ -12,6 +12,7 @@ export type User = {
 
 export type Auth = {
     user: User;
+    roles: string[]; // tambahkan ini
 };
 
 export type Passkey = {

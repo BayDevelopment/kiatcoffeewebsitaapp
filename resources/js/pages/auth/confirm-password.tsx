@@ -1,15 +1,16 @@
-import { Form, Head } from "@inertiajs/react";
+import { Form, Head, Link } from "@inertiajs/react";
 import InputError from "@/components/input-error";
 import PasswordInput from "@/components/password-input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { dashboard } from "@/routes";
 import { store } from "@/routes/password/confirm";
 
 export default function ConfirmPassword() {
     return (
         <>
-            <Head title="Confirm password" />
+            <Head title="Konfirmasi password" />
 
             <Form {...store.form()} resetOnSuccess={["password"]}>
                 {({ processing, errors }) => (
@@ -27,14 +28,20 @@ export default function ConfirmPassword() {
                             <InputError message={errors.password} />
                         </div>
 
-                        <div className="flex items-center">
+                        <div className="space-y-3">
                             <Button
                                 className="w-full"
                                 disabled={processing}
                                 data-test="confirm-password-button"
                             >
                                 {processing && <Spinner />}
-                                Confirm password
+                                Konfirmasi password
+                            </Button>
+
+                            <Button variant="ghost" className="w-full" asChild>
+                                <Link href={dashboard()}>
+                                    Kembali ke dashboard
+                                </Link>
                             </Button>
                         </div>
                     </div>
@@ -45,7 +52,6 @@ export default function ConfirmPassword() {
 }
 
 ConfirmPassword.layout = {
-    title: "Confirm password",
-    description:
-        "This is a secure area of the application. Please confirm your password before continuing.",
+    title: "Konfirmasi password",
+    description: "Ini area aman. Masukkan password kamu sebelum melanjutkan.",
 };

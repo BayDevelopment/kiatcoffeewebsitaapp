@@ -1,43 +1,116 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
-import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
-import { NavMain } from '@/components/nav-main';
-import { NavUser } from '@/components/nav-user';
+import { Link, usePage } from "@inertiajs/react";
+import {
+    AtSign,
+    Camera,
+    ChartColumn,
+    Coffee,
+    Images,
+    LayoutGrid,
+    MapPin,
+    ReceiptText,
+    Settings,
+    ShieldCheck,
+    TicketPercent,
+    Users,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import AppLogo from "@/components/app-logo";
+import { NavUser } from "@/components/nav-user";
 import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-} from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+} from "@/components/ui/sidebar";
+import { dashboard } from "@/routes";
+import { index as customerProdukIndex } from "@/routes/customer/produk";
+import { index as kasirProdukIndex } from "@/routes/kasir/produk";
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
+type Role = "kasir" | "customer";
 
-const footerNavItems: NavItem[] = [
+type Item = {
+    title: string;
+    icon: LucideIcon;
+    roles: Role[];
+    href?: string; // kosong = route belum dibuat
+};
+
+const kasir: Role[] = ["kasir"];
+const customer: Role[] = ["customer"];
+
+const groups: { label: string; items: Item[] }[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
+        label: "Belanja",
+        items: [
+            {
+                title: "Menu",
+                icon: Coffee,
+                roles: customer,
+                href: customerProdukIndex.url(),
+            },
+            { title: "Pesanan saya", icon: ReceiptText, roles: customer },
+        ],
     },
     {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
+        label: "Penjualan",
+        items: [
+            { title: "Pesanan & kasir", icon: ReceiptText, roles: kasir },
+            { title: "Laporan penjualan", icon: ChartColumn, roles: kasir },
+            { title: "Voucher & promo", icon: TicketPercent, roles: kasir },
+        ],
+    },
+    {
+        label: "Katalog",
+        items: [
+            {
+                title: "Produk & ukuran",
+                icon: Coffee,
+                roles: kasir,
+                href: kasirProdukIndex.url(),
+            },
+        ],
+    },
+    {
+        label: "Konten",
+        items: [
+            { title: "Galeri", icon: Images, roles: kasir },
+            { title: "Momen", icon: Camera, roles: kasir },
+            { title: "Lokasi", icon: MapPin, roles: kasir },
+            { title: "Akun Instagram", icon: AtSign, roles: kasir },
+        ],
+    },
+    {
+        label: "Pengaturan",
+        items: [
+            { title: "Pengguna", icon: Users, roles: kasir },
+            { title: "Role & izin", icon: ShieldCheck, roles: kasir },
+            { title: "Pengaturan toko", icon: Settings, roles: kasir },
+        ],
     },
 ];
 
 export function AppSidebar() {
+    const { url, props } = usePage<{ auth: { roles?: Role[] } }>();
+    const roles = props.auth.roles ?? [];
+    const path = url.split("?")[0];
+
+    const isActive = (href: string) =>
+        path === href || path.startsWith(`${href}/`);
+
+    const visibleGroups = groups
+        .map((group) => ({
+            ...group,
+            items: group.items.filter((item) =>
+                item.roles.some((role) => roles.includes(role)),
+            ),
+        }))
+        .filter((group) => group.items.length > 0);
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -53,11 +126,54 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <SidebarGroup className="px-2 py-0">
+                    <SidebarMenu>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton
+                                asChild
+                                isActive={isActive(dashboard.url())}
+                                tooltip={{ children: "Dashboard" }}
+                            >
+                                <Link href={dashboard()} prefetch>
+                                    <LayoutGrid />
+                                    <span>Dashboard</span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    </SidebarMenu>
+                </SidebarGroup>
+
+                {visibleGroups.map((group) => (
+                    <SidebarGroup key={group.label} className="px-2 py-0">
+                        <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+                        <SidebarMenu>
+                            {group.items.map((item) => (
+                                <SidebarMenuItem key={item.title}>
+                                    {item.href ? (
+                                        <SidebarMenuButton
+                                            asChild
+                                            isActive={isActive(item.href)}
+                                            tooltip={{ children: item.title }}
+                                        >
+                                            <Link href={item.href}>
+                                                <item.icon />
+                                                <span>{item.title}</span>
+                                            </Link>
+                                        </SidebarMenuButton>
+                                    ) : (
+                                        <SidebarMenuButton disabled>
+                                            <item.icon />
+                                            <span>{item.title} (segera)</span>
+                                        </SidebarMenuButton>
+                                    )}
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </SidebarGroup>
+                ))}
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

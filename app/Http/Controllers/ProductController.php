@@ -11,31 +11,20 @@ class ProductController extends Controller
 {
     public function index(Request $request): Response
     {
-        $kategori = $request->query('kategori');
+        $kategori = in_array($request->query('kategori'), ['makanan', 'minuman'], true)
+            ? $request->query('kategori')
+            : 'semua';
 
-        if (! in_array($kategori, ['makanan', 'minuman'], true)) {
-            $kategori = 'semua';
-        }
-
-        $products = Product::with('sizes')
-            ->where('is_available', true)
-            ->when($kategori !== 'semua', fn($q) => $q->where('category', $kategori))
-            ->latest()
-            ->orderByDesc('id')
-            ->paginate(9)
-            ->withQueryString();
-
-        return Inertia::render('produk/index', [ // pakai nama page yang sekarang
-            'products' => $products,
+        return Inertia::render('product/all-product', [
             'kategori' => $kategori,
-        ]);
-    }
-    public function show(Product $product): Response
-    {
-        abort_unless($product->is_available, 404);
-
-        return Inertia::render('product/detail-product', [
-            'product' => $product->load('sizes'),
+            'products' => Product::with('sizes')
+                ->where('is_available', true)
+                ->when($kategori !== 'semua', fn($query) => $query->where('category', $kategori))
+                ->orderByDesc('is_best_seller')
+                ->latest()
+                ->orderByDesc('id')
+                ->paginate(12)
+                ->withQueryString(),
         ]);
     }
 }

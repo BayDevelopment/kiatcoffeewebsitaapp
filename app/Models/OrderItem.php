@@ -17,6 +17,22 @@ class OrderItem extends Model
         'subtotal',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'price' => 'integer',
+            'quantity' => 'integer',
+            'subtotal' => 'integer',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (OrderItem $item): void {
+            $item->subtotal = $item->price * $item->quantity;
+        });
+    }
+
     /** @return BelongsTo<Order, $this> */
     public function order(): BelongsTo
     {
